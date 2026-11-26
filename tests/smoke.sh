@@ -263,42 +263,6 @@ else
     emit "NOTICE: opentelemetry.so not found at $_otel_so — skipping opentelemetry gate"
 fi
 
-# 4f2. Compression: zstd / lz4 / lzf / snappy. Each vendors its compressor
-#      (snappy's is C++, with libstdc++ linked statically), so a
-#      bare -dextension= load plus a round-trip is the whole contract. The
-#      function names are the ones cache-backend-redis (Magento's redis
-#      cache and session backend) probes with function_exists(); lzf
-#      decompresses with lzf_decompress, not *_uncompress. Each gate skips
-#      with a NOTICE when its .so isn't present; set ZSTD_SO / LZ4_SO /
-#      LZF_SO / SNAPPY_SO for an explicit path.
-emit "compression extensions"
-
-for _c in zstd:zstd_compress:zstd_uncompress \
-          lz4:lz4_compress:lz4_uncompress \
-          lzf:lzf_compress:lzf_decompress \
-          snappy:snappy_compress:snappy_uncompress; do
-    _name=${_c%%:*}
-    _fns=${_c#*:}
-    _comp=${_fns%%:*}
-    _decomp=${_fns#*:}
-    # POSIX sh has no ${!var}; $_var comes from the fixed list above.
-    _var="$(printf '%s' "$_name" | tr '[:lower:]' '[:upper:]')_SO"
-    eval "_so=\${$_var:-}"
-    [ -n "$_so" ] || _so="$ext_dir/$_name.so"
-    if [ -f "$_so" ]; then
-        out=$("$PHP" -n -dextension="$_so" -r '
-                  [, $name, $comp, $decomp] = $argv;
-                  $d = str_repeat("magento cache entry ", 4096);
-                  echo $decomp($comp($d)) === $d ? "$name=ok\n" : "$name=mismatch\n";
-              ' "$_name" "$_comp" "$_decomp") \
-            || die "$_name load failed"
-        printf '%s\n' "$out"
-        [ "$out" = "$_name=ok" ] || die "$_name round-trip failed: $out"
-    else
-        emit "NOTICE: $_name.so not found at $_so — skipping $_name gate"
-    fi
-done
-
 # 4g. conf.d load order: opentelemetry must come last.
 #     PHP parses conf.d in filename order, and opentelemetry's
 #     check_conflicts() inspects the live module registry at MINIT — it can
@@ -313,25 +277,6 @@ if [ -f /php/etc/php/conf.d/50-opentelemetry.ini ]; then
     [ "$last" = "50-opentelemetry.ini" ] || \
         die "50-opentelemetry.ini must sort last in conf.d so check_conflicts() sees every other module; '$last' sorts after it"
     emit "conf.d order OK (last = $last)"
-fi
-
-# 4h. memcached: links bundled libmemcached (C++, static libstdc++ on
-#     Linux), so a bare load proves that store path resolves. The session
-#     handler is asserted too, since it is the main reason anyone
-#     installs it: the memcached.sess_* INI entries only exist under
-#     --enable-memcached-session.
-#     -n for the same reason as 4e. Set MEMCACHED_SO for an explicit path.
-emit "memcached extension"
-_memcached_so="${MEMCACHED_SO:-$ext_dir/memcached.so}"
-if [ -f "$_memcached_so" ]; then
-    out=$("$PHP" -n -dextension="$_memcached_so" \
-                  -r '$h = (new ReflectionExtension("memcached"))->getINIEntries();
-                      echo class_exists("Memcached") && array_key_exists("memcached.sess_prefix", $h) ? "memcached=ok\n" : "memcached=missing\n";') \
-        || die "memcached load failed"
-    printf '%s\n' "$out"
-    [ "$out" = "memcached=ok" ] || die "memcached did not register Memcached + its session handler: $out"
-else
-    emit "NOTICE: memcached.so not found at $_memcached_so — skipping memcached gate"
 fi
 
 # 4b. opcache (zend_extension): on PHP 8.5+ it's built statically into
