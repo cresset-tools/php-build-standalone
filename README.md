@@ -142,10 +142,11 @@ the toolchain is a thin wrapper around nixpkgs's `clang`. `@rpath/`-relative
   down beside a vendor APM, and a module that has not registered yet is
   invisible to that check — so it has to come last.
 
-- **zstd 0.18.0 / lz4 0.8.0 / lzf 1.7.0** as per-ext downloads — the
+- **zstd 0.18.0 / lz4 0.8.0 / lzf 1.7.0 / snappy 0.2.3** as per-ext
+  downloads — the
   compressors [cache-backend-redis](https://github.com/colinmollenhour/Cm_Cache_Backend_Redis)
   (Magento's redis cache and session backend) uses for `compression_lib`.
-  With that option unset it picks the first one loaded (lz4, then zstd,
+  With that option unset it picks the first one loaded (snappy, lz4, zstd,
   then lzf) over gzip. Each vendors its library, so the closures are empty;
   lzf has no PHP 8.6-compatible release yet.
   This is separate from phpredis's own `Redis::OPT_COMPRESSION`, which the
@@ -206,6 +207,7 @@ fetches the matching per-store-path tarballs on demand:
 | **zstd** | — (libzstd is vendored in the extension source) |
 | **lz4** | — (liblz4 is vendored in the extension source) |
 | **lzf** *(not on 8.6)* | — (liblzf is vendored in the extension source) |
+| **snappy** | — (snappy is vendored; C++ runtime linked statically on Linux) |
 
 Each per-store-path tarball lives at `store/<name>-<ver>-<hash>/` after
 extraction; PHP and the extensions reach them via per-binary RPATHs that

@@ -780,6 +780,19 @@
     };
   };
 
+  # snappy extension (kjdev/php-ext-snappy). Not on PECL; the tarball is
+  # the one attached to the upstream GitHub release. Vendors Google's
+  # snappy 1.2.1, which is C++ — see php/build-snappy.sh for how the C++
+  # runtime is kept out of the closure. cache-backend-redis prefers it
+  # over every other library when compression_lib is unset.
+  snappyVersions = {
+    "0.2" = {
+      version = "0.2.3";
+      url = "https://github.com/kjdev/php-ext-snappy/releases/download/0.2.3/snappy-0.2.3.tgz";
+      sha256 = "c6a96362dde37cdc601987fe1191dd962f4d98eb2fbc2ab678aa888415459ccc";
+    };
+  };
+
   # lzf PECL extension. Vendors liblzf. The PECL package name is
   # upper-case, and so are the tarball name and the directory it unpacks
   # to (LZF-<version>/); the lower-case URL 404s.

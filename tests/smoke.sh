@@ -263,18 +263,20 @@ else
     emit "NOTICE: opentelemetry.so not found at $_otel_so — skipping opentelemetry gate"
 fi
 
-# 4f2. Compression: zstd / lz4 / lzf. Each vendors its compressor, so a
+# 4f2. Compression: zstd / lz4 / lzf / snappy. Each vendors its compressor
+#      (snappy's is C++, with libstdc++ linked statically), so a
 #      bare -dextension= load plus a round-trip is the whole contract. The
 #      function names are the ones cache-backend-redis (Magento's redis
 #      cache and session backend) probes with function_exists(); lzf
 #      decompresses with lzf_decompress, not *_uncompress. Each gate skips
 #      with a NOTICE when its .so isn't present; set ZSTD_SO / LZ4_SO /
-#      LZF_SO for an explicit path.
+#      LZF_SO / SNAPPY_SO for an explicit path.
 emit "compression extensions"
 
 for _c in zstd:zstd_compress:zstd_uncompress \
           lz4:lz4_compress:lz4_uncompress \
-          lzf:lzf_compress:lzf_decompress; do
+          lzf:lzf_compress:lzf_decompress \
+          snappy:snappy_compress:snappy_uncompress; do
     _name=${_c%%:*}
     _fns=${_c#*:}
     _comp=${_fns%%:*}
