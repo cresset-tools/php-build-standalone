@@ -758,14 +758,18 @@
   # Unrelated to phpredis's own Redis::OPT_COMPRESSION, which needs redis.so
   # rebuilt against the libraries; that is a separate change.
   #
-  # Nothing auto-updates these: there is no shared/update/<ext>Versions for
-  # them, same as igbinary.
+  # shared/update/<ext>Versions/<series>.sh bumps each one weekly. The
+  # series keys are the major line ("0", "1"), not a minor: these are 0.x
+  # packages whose routine releases bump the minor, so a minor-keyed series
+  # would never move.
 
-  # zstd extension (kjdev/php-ext-zstd). Vendors libzstd 1.5.7.
+  # zstd extension (kjdev/php-ext-zstd). Vendors libzstd 1.5.7. Also on
+  # PECL, but pinned from the GitHub release asset (byte-identical) like
+  # lz4 and snappy, so all three update the same way.
   zstdVersions = {
-    "0.18" = {
+    "0" = {
       version = "0.18.0";
-      url = "https://pecl.php.net/get/zstd-0.18.0.tgz";
+      url = "https://github.com/kjdev/php-ext-zstd/releases/download/0.18.0/zstd-0.18.0.tgz";
       sha256 = "223d0f77eb5a5e73cf5e7a0652dd8fde7ffdcc843e7f30eeb3998283dec847b9";
     };
   };
@@ -773,7 +777,7 @@
   # lz4 extension (kjdev/php-ext-lz4). Not on PECL; the tarball is the
   # one attached to the upstream GitHub release. Vendors liblz4 1.10.0.
   lz4Versions = {
-    "0.8" = {
+    "0" = {
       version = "0.8.0";
       url = "https://github.com/kjdev/php-ext-lz4/releases/download/0.8.0/lz4-0.8.0.tgz";
       sha256 = "b6fde574f1811ec4bad5c44129aecec38f7800fc39246df0d8b31be9e8a60573";
@@ -786,7 +790,7 @@
   # runtime is kept out of the closure. cache-backend-redis prefers it
   # over every other library when compression_lib is unset.
   snappyVersions = {
-    "0.2" = {
+    "0" = {
       version = "0.2.3";
       url = "https://github.com/kjdev/php-ext-snappy/releases/download/0.2.3/snappy-0.2.3.tgz";
       sha256 = "c6a96362dde37cdc601987fe1191dd962f4d98eb2fbc2ab678aa888415459ccc";
@@ -797,7 +801,7 @@
   # upper-case, and so are the tarball name and the directory it unpacks
   # to (LZF-<version>/); the lower-case URL 404s.
   lzfVersions = {
-    "1.7" = {
+    "1" = {
       version = "1.7.0";
       url = "https://pecl.php.net/get/LZF-1.7.0.tgz";
       sha256 = "f9a51510ab52da51c2b39ba9329036247a3784b3a32788cbf199326b90f8bc78";
