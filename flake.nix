@@ -147,6 +147,10 @@
             libmemcached  = pkgs.callPackage ./shared/libmemcached.nix  { inherit mkDep; };
             # rabbitmq-c, behind the `amqp` extension (RabbitMQ client).
             librabbitmq   = pkgs.callPackage ./shared/librabbitmq.nix   { inherit mkDep openssl; };
+            # Compression backends for the redis extension
+            # (Redis::COMPRESSION_ZSTD / COMPRESSION_LZ4).
+            zstd          = pkgs.callPackage ./shared/zstd.nix          { inherit mkDep; };
+            lz4           = pkgs.callPackage ./shared/lz4.nix           { inherit mkDep; };
             # NSPR + NSS underpin mkcert's certutil shipment; not linked
             # by anything in the PHP build itself. Kept in the common
             # `rec` block so both Linux and Darwin can pick them up
@@ -289,6 +293,7 @@
               };
               redis = pkgs.callPackage ./php/redis.nix {
                 inherit mkDep php redisSpec;
+                inherit (deps) zstd lz4;
               };
               memcached = pkgs.callPackage ./php/memcached.nix {
                 inherit mkDep php memcachedSpec;
@@ -481,7 +486,7 @@
               #     in explicitly at runtime.
               #   imagick / vips: PECL exts built via phpize, with heavy
               #     C-lib closures (imagemagick + delegates; libvips + glib).
-              #   redis: PECL ext, no external C library.
+              #   redis: PECL ext with the zstd + lz4 compressors.
               #   built-ins (everything else): produced by PHP's own
               #     configure --enable-X=shared / --with-X=shared and live
               #     in tree; each is packaged separately with its closure

@@ -118,6 +118,29 @@ else
     emit "NOTICE: imagick.so not found at $_imagick_so — skipping imagick dlopen gate (per-ext tarball not extracted)"
 fi
 
+# 4c'. redis is built with the zstd + lz4 compressors. Under -n (hermetic),
+#      each is round-tripped through _compress / _uncompress, which needs
+#      no server and exercises the bundled libzstd / liblz4 at runtime.
+#      Skips with a NOTICE when redis.so is absent; set REDIS_SO to test an
+#      explicit path.
+emit "redis load"
+_redis_so="${REDIS_SO:-$ext_dir/redis.so}"
+if [ -f "$_redis_so" ]; then
+    out=$("$PHP" -n -dextension="$_redis_so" -r '
+        $r = new Redis();
+        $ok = true;
+        foreach ([Redis::COMPRESSION_ZSTD, Redis::COMPRESSION_LZ4] as $c) {
+            $r->setOption(Redis::OPT_COMPRESSION, $c);
+            $ok = $ok && $r->_uncompress($r->_compress(str_repeat("x", 4096))) === str_repeat("x", 4096);
+        }
+        echo $ok ? "redis=ok\n" : "redis=roundtrip-failed\n";') \
+        || die "redis load failed"
+    printf '%s\n' "$out"
+    [ "$out" = "redis=ok" ] || die "redis zstd/lz4 round-trip failed: $out"
+else
+    emit "NOTICE: redis.so not found at $_redis_so — skipping redis gate (per-ext tarball not extracted)"
+fi
+
 # 4d. spx (php-spx profiler) must dlopen + version-check when its per-ext
 #     tarball has been installed. Like imagick, spx.so is NEVER in the
 #     interpreter tarball — it ships only via its per-ext tarball. spx is a

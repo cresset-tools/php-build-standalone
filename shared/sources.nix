@@ -403,6 +403,25 @@
     version = "0.18.1";
   };
 
+  # zstd — Zstandard compression library. Consumed only by the redis PECL
+  # extension (--enable-redis-zstd, Redis::COMPRESSION_ZSTD), which links
+  # libzstd and finds it through pkg-config. Plain-Makefile build of lib/
+  # only (no CLI) — see build-zstd.sh.
+  zstd = {
+    url = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz";
+    sha256 = "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3";
+    version = "1.5.7";
+  };
+
+  # lz4 — LZ4 compression library. Consumed only by the redis PECL extension
+  # (--enable-redis-lz4, Redis::COMPRESSION_LZ4). Plain-Makefile build of
+  # lib/ only (no CLI) — see build-lz4.sh.
+  lz4 = {
+    url = "https://github.com/lz4/lz4/releases/download/v1.11.1/lz4-1.11.1.tar.gz";
+    sha256 = "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7";
+    version = "1.11.1";
+  };
+
   # PHP version matrix. Each entry is a PHP major.minor pinned to a specific
   # patch release. PHP entries describe PHP and only PHP — extension series
   # pairings live in the per-extension <ext>Versions maps below and are
@@ -485,11 +504,9 @@
   };
 
   # phpredis (the `redis` PECL extension) version matrix. 6.3.x covers PHP
-  # 8.0 through 8.5. Built with the default feature set: no igbinary,
-  # msgpack, lzf, zstd, or lz4 backends — those would each need their own
-  # bundled dep and are typically opt-in. The wire protocol still works
-  # against any redis-server regardless; the optional backends only affect
-  # SERIALIZER_/COMPRESSION_ choices that user code can request.
+  # 8.0 through 8.5. Built with the zstd + lz4 compressors (bundled `zstd` /
+  # `lz4` deps above). The igbinary/msgpack serializers and lzf stay off —
+  # see php/redis.nix for why igbinary would break older bougie releases.
   redisVersions = {
     "6.3" = {
       version = "6.3.0";

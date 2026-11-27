@@ -107,9 +107,9 @@ the toolchain is a thin wrapper around nixpkgs's `clang`. `@rpath/`-relative
   built-in extension is available as usual.
 - **imagick 3.8.1** as a per-ext download, linked against bundled
   ImageMagick 7. Single pin covers PHP 8.1 through 8.5.
-- **redis 6.3.0** (phpredis) as a per-ext download. No external C-library
-  dependency; speaks the redis wire protocol directly. Optional serializer
-  backends (igbinary, msgpack, lzf, zstd, lz4) are not enabled.
+- **redis 6.3.0** (phpredis) as a per-ext download, built with the zstd +
+  lz4 compressors (bundled libzstd / liblz4). The igbinary / msgpack
+  serializers and lzf are not enabled.
 - **memcached 3.4.0** (php-memcached) as a per-ext download, linked against
   bundled libmemcached-awesome 1.2.0. Built with the session handler
   (`session.save_handler = memcached`) and the JSON serializer; the
@@ -193,7 +193,7 @@ fetches the matching per-store-path tarballs on demand:
 | exif, bcmath, calendar, ftp, pcntl, shmop, sockets, sysv{msg,sem,shm} | — |
 | **xdebug** | — |
 | **imagick** | imagemagick + libtiff, lcms2, openjpeg, libheif, libde265 |
-| **redis** | — |
+| **redis** | zstd, lz4 |
 | **memcached** | libmemcached, zlib |
 | **vips** *(Linux)* | libvips, glib, libffi, pcre2, expat |
 | **igbinary** | — |
