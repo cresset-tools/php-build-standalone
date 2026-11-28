@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 # Per-package update orchestrator. Walks shared/update/ for *.sh
-# scripts, runs them with the current (version, url, sha256) in env,
+# scripts, runs them with the current (version, url, hash) in env,
 # parses their JSON output, and rewrites shared/sources.nix.
 #
 # Per-script discovery: filename is the attr path. Top-level scripts
 # (shared/update/zlib.sh) update sources.<name>; nested directories
-# (shared/update/phpVersions/8.5.sh) update sources.<dir>."<key>".
+# (shared/update/phpVersions/8.5.sh) update sources.<dir>."<key>", at any
+# depth (shared/update/opensearchVersions/2/plugins/analysis-icu.sh is
+# sources.opensearchVersions."2".plugins.analysis-icu).
 #
 # Per-script contract:
 #   env IN:  PBS_PNAME           — leaf name (e.g. "zlib", "8.5")
 #            PBS_ATTR_PATH       — dotted path ("zlib", "phpVersions.8.5")
 #            PBS_OLD_VERSION     — current version
 #            PBS_OLD_URL         — current url
-#            PBS_OLD_SHA256      — current sha256
-#   stdout:  single-line JSON {"version", "url", "sha256"} on success
+#            PBS_OLD_SHA256      — current sha256 (or sha512, see below)
+#            PBS_HASH_ALGO       — "sha256", or "sha512" for a pin that
+#                                  carries sha512 instead (rabbitmq,
+#                                  opensearch); pbs_prefetch_hash honours it
+#   stdout:  single-line JSON {"version", "url", "<PBS_HASH_ALGO>"} on
+#            success
 #            or {} for "no update available" / no-op
 #   exit:    0 on success (including no-op); non-zero is a hard failure
 #
@@ -80,6 +86,13 @@ def read_sources() -> dict:
     return json.loads(out)
 
 
+def hash_algo(pin: dict) -> str:
+    """The hash field a pin carries. Most are sha256; a few copy the sha512
+    upstream publishes. The script must emit the same one, because
+    rewrite_field only replaces fields and never adds or removes them."""
+    return "sha512" if "sha512" in pin else "sha256"
+
+
 def lookup(data: dict, attr_path: list[str]) -> dict:
     cur = data
     for k in attr_path:
@@ -94,7 +107,9 @@ def run_script(t: UpdateTarget, current: dict) -> dict | None:
     env["PBS_ATTR_PATH"] = t.dotted
     env["PBS_OLD_VERSION"] = current.get("version", "")
     env["PBS_OLD_URL"] = current.get("url", "")
-    env["PBS_OLD_SHA256"] = current.get("sha256", "")
+    algo = hash_algo(current)
+    env["PBS_HASH_ALGO"] = algo
+    env["PBS_OLD_SHA256"] = current.get(algo, "")
 
     proc = subprocess.run(
         ["bash", str(t.script)],
@@ -118,9 +133,16 @@ def run_script(t: UpdateTarget, current: dict) -> dict | None:
         )
     if not result:
         return None  # explicit {} = no-op
-    for k in ("version", "url", "sha256"):
+    for k in ("version", "url", algo):
         if k not in result:
             raise RuntimeError(f"{t.dotted}: script output missing key '{k}': {result}")
+    # A failed prefetch inlined as `"$(pbs_prefetch_hash ...)"` reaches here
+    # as an empty string (set -e does not fire on it), so check the shape.
+    want = {"sha256": 64, "sha512": 128}[algo]
+    if not re.fullmatch(rf"[0-9a-f]{{{want}}}", result[algo]):
+        raise RuntimeError(
+            f"{t.dotted}: {algo} {result[algo]!r} is not {want} hex digits "
+            f"(did the download fail?)")
     return result
 
 
@@ -208,9 +230,11 @@ def is_prerelease(v: str) -> bool:
     look rather than a silent skip.
 
     Note this governs what the updater may *write*. sources.nix carries
-    one deliberate, hand-pinned exception (igbinary 3.2.17RC1, the first
-    release that builds against PHP 8.4+, which PECL itself labels
-    stable); nothing auto-updates igbinary, so this never sees it.
+    deliberate prerelease pins (igbinary 3.2.17RC1, the first release that
+    builds against PHP 8.5, which PECL itself labels stable; xdebug
+    3.6.0alpha1 for PHP 8.6). Their scripts may offer a later prerelease
+    while the pin is on one, and only this stable -> prerelease direction
+    is refused.
     """
     if not v:
         return False
@@ -271,6 +295,34 @@ _PRERELEASE_CASES = [
 ]
 
 
+def pin_paths(data, path=()):
+    """Every pinned source in sources.nix: an attrset with url + version
+    (which may itself hold nested pins, as opensearchVersions does)."""
+    if isinstance(data, dict):
+        if "url" in data and "version" in data:
+            yield list(path)
+        for k, v in data.items():
+            yield from pin_paths(v, (*path, k))
+
+
+def check_coverage() -> int:
+    """Every pin has an update script and every script has a pin. A pin
+    with no script silently never moves; a script with no pin fails the
+    weekly run."""
+    # Keyed on the dotted path, which is what both sides agree on; the
+    # file path is kept for the message, because a key may itself contain
+    # dots (amqpVersions."2.2" is amqpVersions/2.2.sh, not 2/2.sh).
+    pins = {".".join(p): "/".join(p) for p in pin_paths(read_sources())}
+    scripts = {t.dotted for t in discover_targets()}
+    for p in sorted(pins.keys() - scripts):
+        print(f"FAIL {p}: pinned in sources.nix with no "
+              f"shared/update/{pins[p]}.sh", file=sys.stderr)
+    for s in sorted(scripts - pins.keys()):
+        print(f"FAIL {s}: update script with no pin in sources.nix",
+              file=sys.stderr)
+    return len(pins.keys() ^ scripts)
+
+
 def self_check() -> int:
     bad = 0
     for old, new, want in _VERSION_CASES:
@@ -290,6 +342,9 @@ def self_check() -> int:
         print(f"{bad}/{total} version cases failed", file=sys.stderr)
         return 1
     print(f"version ordering + prerelease detection: {total} cases OK")
+    if check_coverage():
+        return 1
+    print(f"update-script coverage: {len(discover_targets())} pins, all scripted")
     return 0
 
 
@@ -301,35 +356,25 @@ def find_block(text: str, attr_path: list[str]) -> tuple[int, int]:
     `{` and `}` (exclusive of both). Brace-counted, so nested blocks
     (e.g. phpVersions.{ "8.5" = { ... }; }) work.
 
-    Match patterns:
-      Top-level: /^  NAME = \{/ at column 0 indent 2
-      Nested:    inside parent block, /^    "?KEY"? = \{/ at indent 4
+    Each level is searched for inside its parent's body, at the indent
+    sources.nix uses for that depth: two spaces per level, so
+    /^  NAME = \{/ at the top, /^    "?KEY"? = \{/ one level down, and so
+    on. Keys may be quoted ("8.5") or bare.
     """
-    if len(attr_path) == 1:
-        head = re.compile(
-            r'^  ' + re.escape(attr_path[0]) + r' = \{',
-            re.MULTILINE,
-        )
-        m = head.search(text)
+    start, end = 0, len(text)
+    for depth, key in enumerate(attr_path, start=1):
+        body = text[start:end]
+        indent = "  " * depth
+        if depth == 1:
+            head = re.compile(r'^' + indent + re.escape(key) + r' = \{', re.MULTILINE)
+        else:
+            head = re.compile(r'^' + indent + r'"?' + re.escape(key) + r'"? = \{', re.MULTILINE)
+        m = head.search(body)
         if not m:
-            raise KeyError(f"attr {attr_path[0]} not found in sources.nix")
-        return _scan_braces(text, m.end())
-
-    if len(attr_path) == 2:
-        parent_start, parent_end = find_block(text, [attr_path[0]])
-        parent = text[parent_start:parent_end]
-        # Nested keys may be quoted ("8.5") or bare. Indent is 4 spaces.
-        head = re.compile(
-            r'^    "?' + re.escape(attr_path[1]) + r'"? = \{',
-            re.MULTILINE,
-        )
-        m = head.search(parent)
-        if not m:
-            raise KeyError(f"attr {'.'.join(attr_path)} not found in sources.nix")
-        body_start, body_end = _scan_braces(parent, m.end())
-        return parent_start + body_start, parent_start + body_end
-
-    raise ValueError(f"attr paths deeper than 2 not supported: {attr_path}")
+            raise KeyError(f"attr {'.'.join(attr_path[:depth])} not found in sources.nix")
+        b_start, b_end = _scan_braces(body, m.end())
+        start, end = start + b_start, start + b_end
+    return start, end
 
 
 def _scan_braces(text: str, after_open: int) -> tuple[int, int]:
@@ -348,11 +393,15 @@ def _scan_braces(text: str, after_open: int) -> tuple[int, int]:
     raise ValueError("unbalanced braces while scanning sources.nix block")
 
 
-def rewrite_field(block_text: str, field: str, value: str) -> str:
+def rewrite_field(block_text: str, field: str, value: str, indent: str) -> str:
     """Replace a single `  field = "...";` line within an attrset body.
-    The field must already exist; we don't insert new fields."""
+    The field must already exist; we don't insert new fields.
+
+    Only a line at the block's own field indent matches, so a nested
+    attrset's fields are left alone: opensearchVersions."2" holds its
+    plugins' url/sha512/version one level further in."""
     pat = re.compile(
-        r'(^[ \t]+' + re.escape(field) + r' = ")[^"]*(")',
+        r'(^' + indent + re.escape(field) + r' = ")[^"]*(")',
         re.MULTILINE,
     )
     new, n = pat.subn(lambda m: m.group(1) + value + m.group(2), block_text, count=1)
@@ -364,8 +413,9 @@ def rewrite_field(block_text: str, field: str, value: str) -> str:
 def apply_update(text: str, attr_path: list[str], fields: dict) -> str:
     start, end = find_block(text, attr_path)
     body = text[start:end]
+    indent = "  " * (len(attr_path) + 1)
     for k, v in fields.items():
-        body = rewrite_field(body, k, v)
+        body = rewrite_field(body, k, v, indent)
     return text[:start] + body + text[end:]
 
 
@@ -383,8 +433,9 @@ def main() -> int:
     ap.add_argument("--workers", "-j", type=int, default=4,
                     help="Parallel script workers (default 4).")
     ap.add_argument("--self-check", action="store_true",
-                    help="Verify the version-ordering guard and exit. Runs no "
-                         "update scripts and touches no files.")
+                    help="Verify the version-ordering guard and that every "
+                         "pin has an update script, then exit. Runs no update "
+                         "scripts and touches no files.")
     args = ap.parse_args()
 
     if args.self_check:
@@ -439,7 +490,8 @@ def main() -> int:
             print(f"  {t.dotted}: no-op")
             continue
         # Skip if nothing actually changed.
-        if all(new.get(k) == cur.get(k) for k in ("version", "url", "sha256")):
+        algo = hash_algo(cur)
+        if all(new.get(k) == cur.get(k) for k in ("version", "url", algo)):
             print(f"  {t.dotted}: already {new['version']}")
             continue
 
@@ -472,7 +524,7 @@ def main() -> int:
 
         text = apply_update(text, t.attr_path, {
             "url": new["url"],
-            "sha256": new["sha256"],
+            algo: new[algo],
             "version": new_v,
         })
         any_changes = True

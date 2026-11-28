@@ -478,10 +478,11 @@
   #
   # 3.5.x covers PHP 8.1 through 8.5 (3.4.x's configure refuses any PHP >=
   # 8.5.0, and 3.5.x's refuses >= 8.6.0). 3.6 is the first line that accepts
-  # PHP 8.6, and it drops 8.1, so the two series coexist. 3.6 is a
-  # hand-pinned prerelease: an alpha xdebug on 8.6 beats none. It has no
-  # script under shared/update/, so move it by hand, and to the first
-  # stable 3.6.x when that ships.
+  # PHP 8.6, and it drops 8.1, so the two series coexist. 3.6 is pinned on
+  # a prerelease: an alpha xdebug on 8.6 beats none. Its update script
+  # (shared/update/xdebugVersions/3.6.sh) follows later 3.6 prereleases while
+  # the pin is on one, then only finals once it reaches the first stable
+  # 3.6.x.
   #
   # This is the headline use case for the entire project: dynamic-linked
   # PHP that can dlopen xdebug for development workflows. Building xdebug
@@ -560,10 +561,10 @@
   # cannot be dropped until upstream ships 3.2.17 final. (The note here used
   # to say 8.4 failed as well; it does not.)
   #
-  # Nothing auto-updates igbinary — there is no shared/update/igbinaryVersions
-  # script — so update.py's refuse-prereleases rule never fires on it, and the
-  # rule explicitly allows prerelease -> final, so 3.2.17 will be takeable the
-  # moment it exists.
+  # shared/update/igbinaryVersions/3.2.sh will take 3.2.17 the moment it
+  # exists: pbs_pick_latest lets a pin that is on a prerelease move to a later
+  # prerelease or the final, and update.py allows prerelease -> final. Once on
+  # a final it takes only finals.
   igbinaryVersions = {
     "3.2" = {
       version = "3.2.17RC1";

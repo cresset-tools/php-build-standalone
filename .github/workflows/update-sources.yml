@@ -85,10 +85,10 @@ jobs:
 
       # Cheap pre-flight for the version-ordering guard that stops a
       # flapping upstream from walking a pin backwards (see is_regression
-      # in scripts/update.py). Runs no update scripts and touches no
-      # files; it lives here because this workflow is the only consumer
-      # of that logic, and the repo has no other harness for scripts/.
-      - name: Check the version-ordering guard
+      # in scripts/update.py), and for every pin having an update script.
+      # Runs no update scripts and touches no files. build.yml runs it on
+      # PRs as well.
+      - name: Check the version-ordering guard and script coverage
         run: scripts/update.py --self-check
 
       - name: Run update.py

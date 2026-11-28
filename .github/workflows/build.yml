@@ -107,6 +107,11 @@ jobs:
         uses: DeterminateSystems/determinate-nix-action@v3
       - name: Run lint
         run: nix run .#lint-frozen-coverage
+      # Also run weekly by update-sources.yml; here so a pin added without
+      # a shared/update/ script fails its own PR rather than the next
+      # weekly run. Needs only nix eval, no network.
+      - name: Check update-script coverage
+        run: scripts/update.py --self-check
 
   build-tarball:
     name: build PHP ${{ matrix.php }} ${{ matrix.flavor }} (${{ matrix.target }})
