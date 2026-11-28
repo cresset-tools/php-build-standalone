@@ -25,7 +25,8 @@ for the distribution wire format see `DISTRIBUTION.md`.
   and `aarch64-apple-darwin` (macOS 11+). No aarch64-linux yet.
 - **Per-ext tarballs:** xdebug, imagick, redis, memcached, vips *(Linux only)*,
   igbinary, msgpack, apcu, pcov, spx, ev, event, uv, amqp, excimer,
-  opentelemetry, zstd, lz4, lzf, snappy, parallel *(ZTS only)*, plus every
+  opentelemetry, zstd, lz4, lzf, snappy, parallel *(ZTS only)*,
+  ssh2 *(bundled libssh2)*, plus every
   shared extension PHP's configure produces (curl, gd, intl, mbstring, mysqli,
   pdo_mysql, pdo, pgsql, pdo_pgsql, sqlite3, pdo_sqlite, bz2, zip, soap,
   exif, bcmath, calendar, ftp, shmop, sockets, sysv{msg,sem,shm}, gmp, xsl,
@@ -194,7 +195,14 @@ because the Nix CLI treats `.` as an attribute-path separator.
 Driven by `scripts/update.py [--package <pkg>] [--dry-run]`, which runs
 the per-package scripts under `shared/update/<pkg>.sh` and is the **sole
 writer** of `shared/sources.nix` — the scripts only emit
-`{version,url,sha256}` JSON on stdout. (There is no `.#update` flake
+`{version,url,sha256}` JSON on stdout (`sha512` instead for the pins that
+carry one, rabbitmq and opensearch; `$PBS_HASH_ALGO` says which). The path
+under `shared/update/` is the attr path, to any depth
+(`opensearchVersions/2/plugins/analysis-icu.sh`). **Every pin in
+`sources.nix` has a script**: a new pin needs one in the same commit.
+PECL extensions are one line (`pbs_pecl_update <name> '<series regex>'`).
+Assign the hash before emitting (`sha=$(pbs_prefetch_hash "$url")`) — a
+failed `$(...)` inlined as an argument does not trip `set -e`. (There is no `.#update` flake
 app; `.github/workflows/update-sources.yml` calls the script directly.)
 The PHP bump helper is `scripts/update-php-version.sh`; the C-lib bump
 helper is `scripts/update-lib.sh`. Commit messages follow Conventional
