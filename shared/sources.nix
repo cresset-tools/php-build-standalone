@@ -392,6 +392,17 @@
     version = "1.2.0";
   };
 
+  # librabbitmq — rabbitmq-c, the AMQP 0-9-1 client library. Consumed by
+  # the `amqp` PECL extension. cmake-only upstream, so it goes through
+  # build-librabbitmq.sh. There are no release assets; the URL is the
+  # GitHub tag archive, which extracts to rabbitmq-c-<version>/. Built
+  # against bundled openssl for AMQPS.
+  librabbitmq = {
+    url = "https://github.com/alanxz/rabbitmq-c/archive/refs/tags/v0.18.1.tar.gz";
+    sha256 = "0779bd4f00175ff2f722f9dc43b542bea3bc606ed079e7099fa8a18627c2ddc9";
+    version = "0.18.1";
+  };
+
   # PHP version matrix. Each entry is a PHP major.minor pinned to a specific
   # patch release. PHP entries describe PHP and only PHP — extension series
   # pairings live in the per-extension <ext>Versions maps below and are
@@ -822,6 +833,18 @@
     };
   };
 
+  # amqp PECL extension. librabbitmq bindings — the RabbitMQ client
+  # Magento's queue framework and Symfony Messenger's amqp transport use.
+  # Needs bundled librabbitmq, which it locates via pkg-config. 2.x
+  # declares <min>7.4.0; it does not build on 8.6 (extensionUnavailable).
+  amqpVersions = {
+    "2.2" = {
+      version = "2.2.0";
+      url = "https://pecl.php.net/get/amqp-2.2.0.tgz";
+      sha256 = "5ae624bd785e299523f6132c204bd562cc73066dd33a10a12aa96389f55a4de7";
+    };
+  };
+
   # Per-PHP-minor series selection for the <ext>Versions maps above. An
   # extension listed here has more than one series entry; `default` names
   # the series every PHP minor gets unless it has its own key. Extensions
@@ -849,13 +872,15 @@
   # 8.6: removed the XtOffsetOf / zval_dtor / INI_* / WRONG_PARAM_COUNT /
   # EMPTY_SWITCH_DEFAULT_CASE aliases (UPGRADING.INTERNALS), and none of
   # these had a compatible release when 8.6 was added (2026-11). Most have
-  # the fix merged upstream and unreleased; pcov and vips have none. Remove
+  # the fix merged upstream and unreleased; pcov and vips have none.
+  # amqp was listed when it was added (2026-11): 2.2.0 still calls
+  # XtOffsetOf and upstream's `latest` branch has no fix yet. Remove
   # a name once a release builds — via extensionMatrix if the new release
   # should not also move the older minors.
   extensionUnavailable = {
     "8.1" = [ "protobuf" ];
     "8.6" = [
-      "apcu" "excimer" "igbinary" "imagick" "memcached" "msgpack"
+      "amqp" "apcu" "excimer" "igbinary" "imagick" "memcached" "msgpack"
       "pcov" "protobuf" "redis" "spx" "vips"
       # lzf: 8.6 changed php_stream_filter_alloc(); 1.7.0 (2022) is the
       # latest release and no fix is published.
@@ -1107,9 +1132,15 @@
     };
   };
 
-  # OpenSearch 2.19.5 (current 2.x LTS patch as of 2026-05-14). Single
-  # platform-agnostic source: upstream's stable **min** (core-only)
-  # release tarball. opensearch.nix wires our standalone Temurin
+  # OpenSearch, one entry per major line, keyed by major ("2", "3") and
+  # built side by side like mysqlVersions: flake.nix fans this out into
+  # opensearchVariants, all published under one sections/tool/opensearch
+  # section. 2.19.5 is the 2.x LTS patch pinned 2026-05-14; 3.10.1 is the
+  # current 3.x (2026-11-24) — Mage-OS 4.0 is tested against OpenSearch 3
+  # (mage-os/github-actions supported-version). Both need JDK 21+.
+  #
+  # Each line is a single platform-agnostic source: upstream's stable
+  # **min** (core-only) release tarball. opensearch.nix wires our standalone Temurin
   # (tools/jdk/) in at install/jdk/ on both linux and darwin — the
   # bundled-JDK shape is identical across platforms.
   #
@@ -1132,14 +1163,9 @@
   #
   # OpenSearch publishes sha512 sidecars but not sha256 — we use sha512
   # here (fetchurl accepts either).
-  opensearch = {
-    url = "https://artifacts.opensearch.org/releases/core/opensearch/2.19.5/opensearch-min-2.19.5-linux-x64.tar.gz";
-    sha512 = "9e74a9510044c53565a5aa72ba6a18cd0dcbe46fdd2666eeaf473528bd2f7ecf1bf0f8461154986270b8565c7feeb9543e246eaa956dd065c98db96fed83c389";
-    version = "2.19.5";
-  };
-
-  # OpenSearch plugins shipped by default in the tarball. The Nix
-  # sandbox has no network access, so we can't run
+  #
+  # `plugins`: the OpenSearch plugins shipped by default in the tarball.
+  # The Nix sandbox has no network access, so we can't run
   # `opensearch-plugin install` at build time — instead we pre-fetch
   # the plugin ZIPs as fixed-output derivations and extract them into
   # install/plugins/<name>/ in tools/opensearch/opensearch.nix.
@@ -1147,8 +1173,8 @@
   # The plugin version MUST match the OpenSearch version exactly —
   # OpenSearch refuses to load a plugin whose `opensearch.version` in
   # its plugin-descriptor.properties doesn't match the running core.
-  # Bumping sources.opensearch.version requires bumping the plugin
-  # versions in lockstep.
+  # Bumping a line's version requires bumping its plugin versions in
+  # lockstep.
   #
   # Plugin selection criteria: pick plugins that
   #   (1) are useful to a meaningful fraction of dev users,
@@ -1164,14 +1190,40 @@
   # analysis-phonetic: Soundex / Metaphone / Caverphone / etc.
   #   Common for name search ("find users named 'Smith' OR 'Smyth'").
   #   Pure JVM.
-  opensearch-analysis-icu = {
-    url = "https://artifacts.opensearch.org/releases/plugins/analysis-icu/2.19.5/analysis-icu-2.19.5.zip";
-    sha512 = "28df1bf2d505ccd4ec6e4f96150228671e4799d3102f266e651d359206eca68adcd1bd0d31c630b30ad54fbc950dc560aa8781b85d1790a15736d23e91f8b97b";
-    version = "2.19.5";
-  };
-  opensearch-analysis-phonetic = {
-    url = "https://artifacts.opensearch.org/releases/plugins/analysis-phonetic/2.19.5/analysis-phonetic-2.19.5.zip";
-    sha512 = "4994a3017df9cd086e4abe59ed2afe72084fc172c6ec2af953fb10f527e8f740062393e62c82ffd189a91ad930912b87661d82f7e1c5398c0e2b64f77ad1acb6";
-    version = "2.19.5";
+  opensearchVersions = {
+    "2" = {
+      url = "https://artifacts.opensearch.org/releases/core/opensearch/2.19.5/opensearch-min-2.19.5-linux-x64.tar.gz";
+      sha512 = "9e74a9510044c53565a5aa72ba6a18cd0dcbe46fdd2666eeaf473528bd2f7ecf1bf0f8461154986270b8565c7feeb9543e246eaa956dd065c98db96fed83c389";
+      version = "2.19.5";
+      plugins = {
+        analysis-icu = {
+          url = "https://artifacts.opensearch.org/releases/plugins/analysis-icu/2.19.5/analysis-icu-2.19.5.zip";
+          sha512 = "28df1bf2d505ccd4ec6e4f96150228671e4799d3102f266e651d359206eca68adcd1bd0d31c630b30ad54fbc950dc560aa8781b85d1790a15736d23e91f8b97b";
+          version = "2.19.5";
+        };
+        analysis-phonetic = {
+          url = "https://artifacts.opensearch.org/releases/plugins/analysis-phonetic/2.19.5/analysis-phonetic-2.19.5.zip";
+          sha512 = "4994a3017df9cd086e4abe59ed2afe72084fc172c6ec2af953fb10f527e8f740062393e62c82ffd189a91ad930912b87661d82f7e1c5398c0e2b64f77ad1acb6";
+          version = "2.19.5";
+        };
+      };
+    };
+    "3" = {
+      url = "https://artifacts.opensearch.org/releases/core/opensearch/3.10.1/opensearch-min-3.10.1-linux-x64.tar.gz";
+      sha512 = "c9d0864196d1f88f13c9aa57629ee01da3c5f5204d6fde6ba6028ca5b1846fa3bbe9c8c671836bec6d73e0d1080454cb72383e3f8106156e5da5bf7578175105";
+      version = "3.10.1";
+      plugins = {
+        analysis-icu = {
+          url = "https://artifacts.opensearch.org/releases/plugins/analysis-icu/3.10.1/analysis-icu-3.10.1.zip";
+          sha512 = "7075264902514584b70e2d60efc00193972d93554b6d057b56ee5d4709ff561a62f0382ddb62f59d2c81fcaedd3f8b18539b1c841656628c9d6ca7ecdbf98160";
+          version = "3.10.1";
+        };
+        analysis-phonetic = {
+          url = "https://artifacts.opensearch.org/releases/plugins/analysis-phonetic/3.10.1/analysis-phonetic-3.10.1.zip";
+          sha512 = "01d2d739ecf0353a4a0ad671fa04507633e157957b25d4a39b020c6db5e9a9d2886d9b87678d308c68f9860389ebfdf34784a7fc6c010164c51637e58e1426d5";
+          version = "3.10.1";
+        };
+      };
+    };
   };
 }

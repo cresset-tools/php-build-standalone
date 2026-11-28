@@ -145,6 +145,8 @@
             libuv         = pkgs.callPackage ./shared/libuv.nix         { inherit mkDep; };
             # Backs the `memcached` PECL extension.
             libmemcached  = pkgs.callPackage ./shared/libmemcached.nix  { inherit mkDep; };
+            # rabbitmq-c, behind the `amqp` extension (RabbitMQ client).
+            librabbitmq   = pkgs.callPackage ./shared/librabbitmq.nix   { inherit mkDep openssl; };
             # NSPR + NSS underpin mkcert's certutil shipment; not linked
             # by anything in the PHP build itself. Kept in the common
             # `rec` block so both Linux and Darwin can pick them up
@@ -254,6 +256,7 @@
               evSpec       = pickFor phpKey "ev";
               eventSpec    = pickFor phpKey "event";
               uvSpec       = pickFor phpKey "uv";
+              amqpSpec     = pickFor phpKey "amqp";
               excimerSpec  = pickFor phpKey "excimer";
               opentelemetrySpec = pickFor phpKey "opentelemetry";
               zstdSpec     = pickFor phpKey "zstd";
@@ -328,6 +331,10 @@
                 inherit mkDep php uvSpec;
                 inherit (deps) libuv;
               };
+              amqp = pkgs.callPackage ./php/amqp.nix {
+                inherit mkDep php amqpSpec;
+                inherit (deps) librabbitmq;
+              };
               # Observability: excimer (sampling profiler) and opentelemetry
               # (zend_observer bridge). Neither takes a bundled C-lib input.
               excimer = pkgs.callPackage ./php/excimer.nix {
@@ -388,6 +395,7 @@
                     { name = "lz4";           drv = lz4; }
                     { name = "lzf";           drv = lzf; }
                     { name = "snappy";        drv = snappy; }
+                    { name = "amqp";          drv = amqp; }
                     { name = "parallel";      drv = parallel; }
                   ]);
                 inherit toolchain;
@@ -556,6 +564,10 @@
                 # and resolves it with DL_FETCH_SYMBOL at MINIT, so uv.so
                 # dlopens standalone. Default 20- prefix applies.
                 uv          = mkExt { extDrv = uv;      extName = "uv";      extVersion = uvSpec.version;      confFragment = "extension=uv"; };
+                # RabbitMQ client. MINIT registers the AMQP* classes and INI
+                # entries and opens no connection, so it auto-loads at the
+                # default 20- prefix.
+                amqp        = mkExt { extDrv = amqp;    extName = "amqp";    extVersion = amqpSpec.version;    confFragment = "extension=amqp"; };
                 # Observability pair. Both are regular `extension=` modules
                 # (STANDARD_MODULE_HEADER + ZEND_GET_MODULE), NOT
                 # zend_extensions — so neither sets zendExtension, same as spx
@@ -1098,44 +1110,51 @@
           # standalone Temurin (tools/jdk/) wired in at install/jdk/,
           # and a default plugin set (analysis-icu, analysis-phonetic)
           # pre-fetched and installed into install/plugins/<name>/.
-          # See shared/sources.nix `opensearch` for why we use the
+          # Fanned out over sources.opensearchVersions (2.x + 3.x) like
+          # mysqlVariants: one bundle per major line, all under one
+          # sections/tool/opensearch section (distinct per-version tags).
+          # See shared/sources.nix `opensearchVersions` for why we use the
           # Linux min tarball on both platforms (OpenSearch min is
           # 100% platform-agnostic JVM bytecode).
           #
           # `pluginSpecs` is a list of { name, spec } pairs — the
           # `name` becomes the install/plugins/<name>/ directory; the
-          # `spec` is the sources.nix entry with url+sha512+version.
-          # When adding a new default plugin, both add the
-          # sources.opensearch-<name> entry and append to this list.
-          opensearchSpec = sources.opensearch;
+          # `spec` is the line's `plugins.<name>` entry with
+          # url+sha512+version. To add a default plugin, add it to every
+          # line's `plugins` in sources.nix.
+          #
           # `jdk` is no longer threaded in: after the tool-closure
           # split (UNBUNDLE_PLAN.md) the JDK ships as its own tool
           # tarball, and the client materializes the install/jdk
           # symlink at install time.
-          opensearch = pkgs.callPackage ./tools/opensearch/opensearch.nix {
-            inherit opensearchSpec;
-            pluginSpecs = [
-              { name = "analysis-icu";       spec = sources.opensearch-analysis-icu; }
-              { name = "analysis-phonetic";  spec = sources.opensearch-analysis-phonetic; }
-            ];
-          };
-          opensearchTarball = pkgs.callPackage ./tools/opensearch/tarball.nix {
-            inherit opensearch jdkTarball sources nixpkgsRev;
-            opensearchVersion = opensearchSpec.version;
-          };
-          opensearchRelease = pkgs.stdenvNoCC.mkDerivation {
-            pname = "pbs-release-opensearch";
-            version = opensearchSpec.version;
-            dontUnpack = true;
-            dontConfigure = true;
-            dontBuild = true;
-            dontFixup = true;
-            nativeBuildInputs = [ pkgs.coreutils ];
-            installPhase = ''
-              mkdir -p "$out"
-              cp -a ${opensearchTarball}/. "$out/" && chmod -R u+w "$out"
-            '';
-          };
+          mkOpensearch = _key: opensearchSpec:
+            let
+              opensearch = pkgs.callPackage ./tools/opensearch/opensearch.nix {
+                inherit opensearchSpec;
+                pluginSpecs = pkgs.lib.mapAttrsToList
+                  (name: spec: { inherit name spec; })
+                  opensearchSpec.plugins;
+              };
+              opensearchTarball = pkgs.callPackage ./tools/opensearch/tarball.nix {
+                inherit opensearch jdkTarball sources nixpkgsRev;
+                opensearchVersion = opensearchSpec.version;
+              };
+              opensearchRelease = pkgs.stdenvNoCC.mkDerivation {
+                pname = "pbs-release-opensearch-${opensearchSpec.version}";
+                version = opensearchSpec.version;
+                dontUnpack = true;
+                dontConfigure = true;
+                dontBuild = true;
+                dontFixup = true;
+                nativeBuildInputs = [ pkgs.coreutils ];
+                installPhase = ''
+                  mkdir -p "$out"
+                  cp -a ${opensearchTarball}/. "$out/" && chmod -R u+w "$out"
+                '';
+              };
+            in { inherit opensearch opensearchTarball opensearchRelease; };
+          # Keyed by major ("2" / "3"), matching sources.opensearchVersions.
+          opensearchVariants = builtins.mapAttrs mkOpensearch sources.opensearchVersions;
 
           # ---- RabbitMQ tool bundle ----
           # Repackages upstream's generic-unix (pure Erlang bytecode) and
@@ -1181,8 +1200,9 @@
           allReleases =
             (map (v: v.release) (builtins.attrValues variants))
             ++ pkgs.lib.optionals (!musl) (
-                 [ mariadbRelease redisServerRelease erlangRelease mkcertRelease jdkRelease opensearchRelease rabbitmqRelease mailpitRelease ]
+                 [ mariadbRelease redisServerRelease erlangRelease mkcertRelease jdkRelease rabbitmqRelease mailpitRelease ]
                  ++ map (v: v.mysqlRelease) (builtins.attrValues mysqlVariants)
+                 ++ map (v: v.opensearchRelease) (builtins.attrValues opensearchVariants)
                );
           frozenFiles =
             let allFiles = pkgs.lib.filesystem.listFilesRecursive ./frozen;
@@ -1210,7 +1230,7 @@
                   erlang erlangTree erlangTarball erlangRelease
                   mkcert mkcertTree mkcertTarball mkcertRelease
                   jdk jdkTarball jdkRelease
-                  opensearch opensearchTarball opensearchRelease
+                  opensearchVariants
                   rabbitmq rabbitmqTarball rabbitmqRelease
                   mailpit mailpitTarball mailpitRelease;
         };
@@ -1375,12 +1395,15 @@
           jdk-tarball     = c.jdkTarball;
           jdk-release     = c.jdkRelease;
           # OpenSearch — available on both platforms, using different
-          # upstream tarballs (see shared/sources.nix `opensearch` for
+          # upstream tarballs (see shared/sources.nix `opensearchVersions` for
           # the per-platform rationale). On darwin the install tree
           # bundles our pbs-jdk under install/jdk/.
-          opensearch         = c.opensearch;
-          opensearch-tarball = c.opensearchTarball;
-          opensearch-release = c.opensearchRelease;
+          opensearch-2         = c.opensearchVariants."2".opensearch;
+          opensearch-2-tarball = c.opensearchVariants."2".opensearchTarball;
+          opensearch-2-release = c.opensearchVariants."2".opensearchRelease;
+          opensearch-3         = c.opensearchVariants."3".opensearch;
+          opensearch-3-tarball = c.opensearchVariants."3".opensearchTarball;
+          opensearch-3-release = c.opensearchVariants."3".opensearchRelease;
           # RabbitMQ — repackaged generic-unix tarball with our Erlang
           # injected under install/erlang/. Available on both linux and
           # darwin (single source tarball; pure Erlang bytecode).
