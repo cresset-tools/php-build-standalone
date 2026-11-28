@@ -110,6 +110,11 @@ the toolchain is a thin wrapper around nixpkgs's `clang`. `@rpath/`-relative
 - **redis 6.3.0** (phpredis) as a per-ext download. No external C-library
   dependency; speaks the redis wire protocol directly. Optional serializer
   backends (igbinary, msgpack, lzf, zstd, lz4) are not enabled.
+- **memcached 3.4.0** (php-memcached) as a per-ext download, linked against
+  bundled libmemcached-awesome 1.2.0. Built with the session handler
+  (`session.save_handler = memcached`) and the JSON serializer; the
+  igbinary / msgpack serializers, SASL and `Memcached\Server` are not
+  enabled. Not yet available on PHP 8.6.
 - **vips 1.0.13** as a per-ext download (Linux only), linked against bundled
   libvips + glib.
 - **ev 1.2.3 / event 3.1.6 / uv 0.3.0** as per-ext downloads — the three
@@ -136,6 +141,16 @@ the toolchain is a thin wrapper around nixpkgs's `clang`. `@rpath/`-relative
   registry at startup against `opentelemetry.conflicts` so it can stand
   down beside a vendor APM, and a module that has not registered yet is
   invisible to that check — so it has to come last.
+
+- **zstd 0.18.0 / lz4 0.8.0 / lzf 1.7.0 / snappy 0.2.3** as per-ext
+  downloads — the
+  compressors [cache-backend-redis](https://github.com/colinmollenhour/Cm_Cache_Backend_Redis)
+  (Magento's redis cache and session backend) uses for `compression_lib`.
+  With that option unset it picks the first one loaded (snappy, lz4, zstd,
+  then lzf) over gzip. Each vendors its library, so the closures are empty;
+  lzf has no PHP 8.6-compatible release yet.
+  This is separate from phpredis's own `Redis::OPT_COMPRESSION`, which the
+  shipped `redis` build leaves off.
 
 ### What ships in the interpreter tarball (the core)
 
@@ -175,6 +190,7 @@ fetches the matching per-store-path tarballs on demand:
 | **xdebug** | — |
 | **imagick** | imagemagick + libtiff, lcms2, openjpeg, libheif, libde265 |
 | **redis** | — |
+| **memcached** | libmemcached, zlib |
 | **vips** *(Linux)* | libvips, glib, libffi, pcre2, expat |
 | **igbinary** | — |
 | **msgpack** | — |
@@ -189,6 +205,10 @@ fetches the matching per-store-path tarballs on demand:
 | **opentelemetry** *(loads at 50-)* | — |
 | **parallel** *(ZTS only)* | — (pthreads come from libc) |
 | **gettext** *(Linux)* | — (glibc + musl both implement gettext in libc) |
+| **zstd** | — (libzstd is vendored in the extension source) |
+| **lz4** | — (liblz4 is vendored in the extension source) |
+| **lzf** *(not on 8.6)* | — (liblzf is vendored in the extension source) |
+| **snappy** | — (snappy is vendored; C++ runtime linked statically on Linux) |
 
 Each per-store-path tarball lives at `store/<name>-<ver>-<hash>/` after
 extraction; PHP and the extensions reach them via per-binary RPATHs that

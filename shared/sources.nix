@@ -190,9 +190,9 @@
   # is compiled and installed — see build-libpq.sh. Wired against our bundled
   # OpenSSL so libpq supports TLS connections (sslmode=require et al).
   libpq = {
-    url = "https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2";
-    sha256 = "555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f";
-    version = "18.6";
+    url = "https://ftp.postgresql.org/pub/source/v19.0/postgresql-19.0.tar.bz2";
+    sha256 = "a89fd70efbad6a08c7dbed8d4872e3af30170d9e5ca9dc7906523be95b4e692d";
+    version = "19.0";
   };
 
   # libtiff — TIFF reader/writer, an ImageMagick delegate. Depends on zlib
@@ -380,6 +380,18 @@
     version = "1.52.1";
   };
 
+  # libmemcached — the awesomized/libmemcached-awesome fork, the maintained
+  # continuation of libmemcached (the original stopped at 1.0.18 in 2014).
+  # Consumed by the `memcached` PECL extension. cmake-based and C++, so it
+  # goes through build-libmemcached.sh with static libstdc++ on Linux, like
+  # ICU. No GitHub release assets — the tag archive is the source, and it
+  # extracts to libmemcached-<version>/.
+  libmemcached = {
+    url = "https://github.com/awesomized/libmemcached/archive/refs/tags/1.2.0.tar.gz";
+    sha256 = "c42a29e9898ae2827b83d81e9a58ae9fa2889d9e72da79886920ba2d7e67df08";
+    version = "1.2.0";
+  };
+
   # PHP version matrix. Each entry is a PHP major.minor pinned to a specific
   # patch release. PHP entries describe PHP and only PHP — extension series
   # pairings live in the per-extension <ext>Versions maps below and are
@@ -396,24 +408,24 @@
       sha256 = "ffa9e0982e82eeaea848f57687b425ed173aa278fe563001310ae2638db5c251";
     };
     "8.2" = {
-      version = "8.2.35";
-      url = "https://www.php.net/distributions/php-8.2.35.tar.xz";
-      sha256 = "5737b98601fe5ab1b8c5db0c82ed3158acb9283ed3081ffe2faffb9ac81455e6";
+      version = "8.2.36";
+      url = "https://www.php.net/distributions/php-8.2.36.tar.xz";
+      sha256 = "df50a00d2b453096608bf2bd98a9fab9a3df8678a77b93011b65c3cfe9a018fa";
     };
     "8.3" = {
-      version = "8.3.36";
-      url = "https://www.php.net/distributions/php-8.3.36.tar.xz";
-      sha256 = "dd54693aa334c5c4d72e9aee96b082c2473750a18a6c1d105789c93a3b1692fd";
+      version = "8.3.37";
+      url = "https://www.php.net/distributions/php-8.3.37.tar.xz";
+      sha256 = "0237af84478b7a7649d3964153f1b8653d622550b846f56d63062de683fb86bb";
     };
     "8.4" = {
-      version = "8.4.27";
-      url = "https://www.php.net/distributions/php-8.4.27.tar.xz";
-      sha256 = "dcf93923b0e38e0d5252b25b796520b5a47761a08b3488b6d0b5d1115764d3f0";
+      version = "8.4.28";
+      url = "https://www.php.net/distributions/php-8.4.28.tar.xz";
+      sha256 = "0c8ec360e5dd8154f270b2fd50cd44ecc824e6ee39c85f911312b80d4daecd72";
     };
     "8.5" = {
-      version = "8.5.12";
-      url = "https://www.php.net/distributions/php-8.5.12.tar.xz";
-      sha256 = "08bc2eba2a588654ade1357174aa646b761556c862dda0678345ee29ed481209";
+      version = "8.5.13";
+      url = "https://www.php.net/distributions/php-8.5.13.tar.xz";
+      sha256 = "607602acaf0c3061818e9916ec44a058e8b3d43959a83862b9cd3ec7bf5b785f";
     };
     "8.6" = {
       version = "8.6.0";
@@ -472,6 +484,18 @@
       version = "6.3.0";
       url = "https://pecl.php.net/get/redis-6.3.0.tgz";
       sha256 = "0d5141f634bd1db6c1ddcda053d25ecf2c4fc1c395430d534fd3f8d51dd7f0b5";
+    };
+  };
+  # memcached PECL extension (php-memcached). libmemcached bindings: the
+  # Memcached class plus a `memcached` session.save_handler. Needs bundled
+  # libmemcached and zlib. 3.4.0 declares <min>7.0.0 with no ceiling.
+  # Built with session + JSON support only — see php/build-memcached.sh for
+  # why the igbinary / msgpack serializers stay off.
+  memcachedVersions = {
+    "3.4" = {
+      version = "3.4.0";
+      url = "https://pecl.php.net/get/memcached-3.4.0.tgz";
+      sha256 = "c163434eb0da97c8f45c7ad41d979d381f8b81c49402b1b90b063987fb37972e";
     };
   };
   # vips PECL extension version matrix. Keyed by series tag, parallel to
@@ -732,6 +756,72 @@
     };
   };
 
+  # --- Compression ----------------------------------------------------
+  #
+  # zstd / lz4 / lzf expose <name>_compress() and friends, which is the
+  # surface colinmollenhour/cache-backend-redis (Magento's redis cache and
+  # session backend) calls when `compression_lib` names one of them. With
+  # compression_lib unset it picks the first one loaded, in the order
+  # snappy > lz4 > zstd > lzf, and gzip otherwise; entries carry a per-lib
+  # prefix, so old gzip entries stay readable after the switch, but entries
+  # written while an extension was loaded are unreadable once it is
+  # removed. Each source tarball
+  # vendors its library and compiles it in-tree, so none of the three takes
+  # a bundled C-library and every manifest closure is empty.
+  #
+  # Unrelated to phpredis's own Redis::OPT_COMPRESSION, which needs redis.so
+  # rebuilt against the libraries; that is a separate change.
+  #
+  # shared/update/<ext>Versions/<series>.sh bumps each one weekly. The
+  # series keys are the major line ("0", "1"), not a minor: these are 0.x
+  # packages whose routine releases bump the minor, so a minor-keyed series
+  # would never move.
+
+  # zstd extension (kjdev/php-ext-zstd). Vendors libzstd 1.5.7. Also on
+  # PECL, but pinned from the GitHub release asset (byte-identical) like
+  # lz4 and snappy, so all three update the same way.
+  zstdVersions = {
+    "0" = {
+      version = "0.18.0";
+      url = "https://github.com/kjdev/php-ext-zstd/releases/download/0.18.0/zstd-0.18.0.tgz";
+      sha256 = "223d0f77eb5a5e73cf5e7a0652dd8fde7ffdcc843e7f30eeb3998283dec847b9";
+    };
+  };
+
+  # lz4 extension (kjdev/php-ext-lz4). Not on PECL; the tarball is the
+  # one attached to the upstream GitHub release. Vendors liblz4 1.10.0.
+  lz4Versions = {
+    "0" = {
+      version = "0.8.0";
+      url = "https://github.com/kjdev/php-ext-lz4/releases/download/0.8.0/lz4-0.8.0.tgz";
+      sha256 = "b6fde574f1811ec4bad5c44129aecec38f7800fc39246df0d8b31be9e8a60573";
+    };
+  };
+
+  # snappy extension (kjdev/php-ext-snappy). Not on PECL; the tarball is
+  # the one attached to the upstream GitHub release. Vendors Google's
+  # snappy 1.2.1, which is C++ — see php/build-snappy.sh for how the C++
+  # runtime is kept out of the closure. cache-backend-redis prefers it
+  # over every other library when compression_lib is unset.
+  snappyVersions = {
+    "0" = {
+      version = "0.2.3";
+      url = "https://github.com/kjdev/php-ext-snappy/releases/download/0.2.3/snappy-0.2.3.tgz";
+      sha256 = "c6a96362dde37cdc601987fe1191dd962f4d98eb2fbc2ab678aa888415459ccc";
+    };
+  };
+
+  # lzf PECL extension. Vendors liblzf. The PECL package name is
+  # upper-case, and so are the tarball name and the directory it unpacks
+  # to (LZF-<version>/); the lower-case URL 404s.
+  lzfVersions = {
+    "1" = {
+      version = "1.7.0";
+      url = "https://pecl.php.net/get/LZF-1.7.0.tgz";
+      sha256 = "f9a51510ab52da51c2b39ba9329036247a3784b3a32788cbf199326b90f8bc78";
+    };
+  };
+
   # Per-PHP-minor series selection for the <ext>Versions maps above. An
   # extension listed here has more than one series entry; `default` names
   # the series every PHP minor gets unless it has its own key. Extensions
@@ -765,8 +855,11 @@
   extensionUnavailable = {
     "8.1" = [ "protobuf" ];
     "8.6" = [
-      "apcu" "excimer" "igbinary" "imagick" "msgpack"
+      "apcu" "excimer" "igbinary" "imagick" "memcached" "msgpack"
       "pcov" "protobuf" "redis" "spx" "vips"
+      # lzf: 8.6 changed php_stream_filter_alloc(); 1.7.0 (2022) is the
+      # latest release and no fix is published.
+      "lzf"
     ];
   };
 
@@ -797,9 +890,9 @@
   # bundled-dep set the PHP build uses is reused — no new shared/<dep>.nix
   # files are needed for MariaDB itself.
   mariadb = {
-    url = "https://archive.mariadb.org/mariadb-11.4.13/source/mariadb-11.4.13.tar.gz";
-    sha256 = "1bb254b106d0a7ca871cfa18fa6e18d4b80a7430f9ec9d1571ec4271a13def96";
-    version = "11.4.13";
+    url = "https://archive.mariadb.org/mariadb-11.4.14/source/mariadb-11.4.14.tar.gz";
+    sha256 = "5295025835da449871518606f50c1134047df978e43939e4553737dd078e1261";
+    version = "11.4.14";
   };
 
   # libfmt, as MariaDB wants it — not a PBS dependency in its own right.
@@ -856,7 +949,7 @@
       version = "8.0.46";
     };
     "8.4" = {
-      url = "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.tar.gz";
+      url = "https://cdn.mysql.com/archives/mysql-8.4/mysql-8.4.13.tar.gz";
       sha256 = "f6ddc7f7fb6462bab8b533b13c06af3fff57fa9ca12259b81ab13cd9930b9d58";
       version = "8.4.13";
     };
@@ -876,9 +969,9 @@
   # shared/<dep>.nix files needed beyond what the PHP build already pulls
   # in.
   redis = {
-    url = "https://github.com/redis/redis/archive/refs/tags/8.10.3.tar.gz";
-    sha256 = "85ae62e175cc76f638015fa18cb384b549b6808a765425d9e9d47466f69532ea";
-    version = "8.10.3";
+    url = "https://github.com/redis/redis/archive/refs/tags/8.12.0.tar.gz";
+    sha256 = "07e2477372566acf587e32c1abc8af088ad901fb2c725388ec9a5bef29c47319";
+    version = "8.12.0";
   };
 
   # Erlang/OTP. Built from source — there's no Temurin-equivalent prebuilt
@@ -941,9 +1034,9 @@
   # the most recent stable as of early 2026; bumps should track NSS's
   # `coreconf/coreconf.dep` floor.
   nspr = {
-    url = "https://archive.mozilla.org/pub/nspr/releases/v4.40/src/nspr-4.40.tar.gz";
-    sha256 = "c0c1884c627f3db7a783f7c7314c695226b2043696791d15519e7e0578c19bdc";
-    version = "4.40";
+    url = "https://archive.mozilla.org/pub/nspr/releases/v4.41/src/nspr-4.41.tar.gz";
+    sha256 = "c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6";
+    version = "4.41";
   };
 
   # NSS — Network Security Services. Mozilla's TLS/crypto/cert-DB
@@ -953,9 +1046,9 @@
   # gmake-based build; depends on NSPR. NSS releases track Firefox;
   # any modern tag works for certutil's purposes.
   nss = {
-    url = "https://archive.mozilla.org/pub/security/nss/releases/NSS_3_133_RTM/src/nss-3.133.tar.gz";
-    sha256 = "4d752526b9846a1d962588cfbd09b7cc2a4f6a4effbd9157d58a30e8a2573065";
-    version = "3.133";
+    url = "https://archive.mozilla.org/pub/security/nss/releases/NSS_3_134_RTM/src/nss-3.134.tar.gz";
+    sha256 = "bb3b300b457f44da9a9486917c3b33bbc5935ae3cdf60aa759a6880889439c50";
+    version = "3.134";
   };
 
   # mkcert — FiloSottile's local-CA generator. Pure-Go static binary;
