@@ -620,13 +620,13 @@
   # Channel and Events. Requires a thread-safe interpreter — config.m4
   # aborts on NTS — so it is built for the zts flavor only (see
   # ztsOnlyExtensions below). No external C-library; pthreads come from
-  # libc. 1.2.x declares <min>8.0.0</min>. 1.2.15 predates PHP 8.6 and
-  # needs php/parallel-fixes.patch to run there.
+  # libc. 1.2.x declares <min>8.0.0</min>. 1.2.16 is the first release
+  # that runs on PHP 8.6; earlier ones build there and then segfault.
   parallelVersions = {
     "1.2" = {
-      version = "1.2.15";
-      url = "https://pecl.php.net/get/parallel-1.2.15.tgz";
-      sha256 = "27c4b2ca4bfa67efebe84541ac4d25547ba75b603139c8f0e136780d080fb924";
+      version = "1.2.16";
+      url = "https://pecl.php.net/get/parallel-1.2.16.tgz";
+      sha256 = "c4bde596cd26f72bef0701b4b52678d9c6aced30163eddccb405d1c8dc1674eb";
     };
   };
 

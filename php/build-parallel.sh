@@ -10,9 +10,9 @@
 #
 # A clean compile is not evidence that parallel works on a new PHP minor —
 # it copies op_arrays between threads and breaks at runtime when the
-# engine's structures move (unpatched 1.2.15 on 8.6 builds, then
-# segfaults; php/parallel-fixes.patch carries the fixes). Before
-# enabling a minor, run upstream's suite against the built tree:
+# engine's structures move (1.2.15 on 8.6 builds, then segfaults; 1.2.16
+# fixed it). Before enabling a minor, run upstream's suite against the
+# built tree:
 #
 #   cp <tree>/lib/build/run-tests.php /tmp/rt.php   # it writes beside itself
 #   TEST_PHP_EXECUTABLE=<tree>/bin/php <tree>/bin/php -n /tmp/rt.php -n -q \
@@ -25,16 +25,12 @@ set -euo pipefail
 : "${PBS_SOURCES:?}"
 : "${PBS_DEPS:?}"
 : "${PBS_DEP_PHP:?parallel needs the PHP derivation for phpize/php-config}"
-: "${PBS_PARALLEL_FIXES_PATCH:?unreleased upstream fixes (php/parallel-fixes.patch)}"
 
 src_dir="$PBS_SOURCES/parallel-${PBS_VER_PARALLEL}"
 rm -rf "$src_dir"
 mkdir -p "$PBS_SOURCES"
 tar -xf "$PBS_SRC_PARALLEL" -C "$PBS_SOURCES"
 cd "$src_dir"
-
-# --fuzz=2 -p1 mirrors prepare-php.sh's PATCH_OPTS.
-patch --fuzz=2 -p1 < "$PBS_PARALLEL_FIXES_PATCH"
 
 "$PBS_DEP_PHP/bin/phpize"
 

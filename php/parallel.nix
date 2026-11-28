@@ -16,8 +16,4 @@ mkDep {
   src = pkgs.fetchurl { inherit (parallelSpec) url sha256; };
   deps = [ php ];
   extraInputs = with pkgs; [ autoconf automake libtool m4 pkg-config ];
-  # Unreleased upstream fixes, two of them PHP 8.6 compatibility. Applied
-  # on every minor so all of them build from one source. See the patch
-  # header for the upstream PRs.
-  extraEnv = { PBS_PARALLEL_FIXES_PATCH = ./parallel-fixes.patch; };
 }
