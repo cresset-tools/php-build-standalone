@@ -886,6 +886,18 @@
     };
   };
 
+  # mongodb PECL extension — the official MongoDB driver (MongoDB\Driver,
+  # MongoDB\BSON), which the mongodb/mongodb library wraps. Vendors
+  # libmongoc / libbson / libmongocrypt; links the bundled openssl, zlib
+  # and libzstd. 2.x declares <min>8.1.0</min>.
+  mongodbVersions = {
+    "2.5" = {
+      version = "2.5.9";
+      url = "https://pecl.php.net/get/mongodb-2.5.9.tgz";
+      sha256 = "9ecf4f6005e1adbb0e5c59c55ff2e9c8347983060aac472043ee3b8570e816f3";
+    };
+  };
+
   # Per-PHP-minor series selection for the <ext>Versions maps above. An
   # extension listed here has more than one series entry; `default` names
   # the series every PHP minor gets unless it has its own key. Extensions

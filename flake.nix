@@ -271,6 +271,7 @@
               snappySpec   = pickFor phpKey "snappy";
               parallelSpec = pickFor phpKey "parallel";
               ssh2Spec     = pickFor phpKey "ssh2";
+              mongodbSpec  = pickFor phpKey "mongodb";
 
               # PECL extensions with no release that builds against this
               # PHP minor, plus the thread-safe-only ones on a non-zts
@@ -372,6 +373,10 @@
                 inherit mkDep php ssh2Spec;
                 inherit (deps) libssh2;
               };
+              mongodb = pkgs.callPackage ./php/mongodb.nix {
+                inherit mkDep php mongodbSpec;
+                inherit (deps) openssl zlib zstd;
+              };
               tree = pkgs.callPackage ./shared/tree.nix {
                 bundledDeps = sharedDeps;
                 # tree still carries every .so — PECL extensions and PHP's
@@ -410,6 +415,7 @@
                     { name = "amqp";          drv = amqp; }
                     { name = "parallel";      drv = parallel; }
                     { name = "ssh2";          drv = ssh2; }
+                    { name = "mongodb";       drv = mongodb; }
                   ]);
                 inherit toolchain;
                 pbsMusl = musl;
@@ -629,6 +635,11 @@
                 # auto-loads at the default 20- prefix like excimer. Closure:
                 # libssh2 (+ openssl, zlib through libssh2's own RPATH).
                 ssh2        = mkExt { extDrv = ssh2;    extName = "ssh2";    extVersion = ssh2Spec.version;    confFragment = "extension=ssh2"; };
+                # mongodb registers the MongoDB\Driver and MongoDB\BSON classes at
+                # MINIT and opens no connection until a Manager is used; inert,
+                # so it auto-loads at the default 20- prefix. Closure: openssl,
+                # zlib, libzstd (libmongoc etc. are compiled in).
+                mongodb     = mkExt { extDrv = mongodb; extName = "mongodb"; extVersion = mongodbSpec.version; confFragment = "extension=mongodb"; };
                 mbstring    = mkBuiltinExt "mbstring";
                 intl        = mkBuiltinExt "intl";
                 curl        = mkBuiltinExt "curl";

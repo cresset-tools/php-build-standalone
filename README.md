@@ -103,7 +103,7 @@ the toolchain is a thin wrapper around nixpkgs's `clang`. `@rpath/`-relative
 - **xdebug 3.5** as a per-ext download on PHP 8.1 through 8.5, and the
   3.6 prerelease on PHP 8.6 (the first line that supports it).
 - **PHP 8.6 ships a reduced PECL set** — xdebug, opentelemetry, ev, event,
-  uv and ssh2 — until the others publish an 8.6-compatible release. Every
+  uv, ssh2 and mongodb — until the others publish an 8.6-compatible release. Every
   built-in extension is available as usual.
 - **imagick 3.8.1** as a per-ext download, linked against bundled
   ImageMagick 7. Single pin covers PHP 8.1 through 8.5.
@@ -136,6 +136,12 @@ the toolchain is a thin wrapper around nixpkgs's `clang`. `@rpath/`-relative
   1.11.1 (OpenSSL crypto backend, zlib compression). Provides
   `ssh2_connect()` / `ssh2_exec()` / SCP and the `ssh2.sftp://` stream
   wrapper. Auto-loads; inert until `ssh2_connect()`.
+- **mongodb 2.5.9** as a per-ext download: the official MongoDB driver
+  (`MongoDB\Driver`, `MongoDB\BSON`) that the `mongodb/mongodb` library
+  wraps. libmongoc, libbson and libmongocrypt are compiled in; TLS uses the
+  bundled OpenSSL on every target, with zstd and zlib wire compression and
+  client-side encryption. No Kerberos (GSSAPI) auth and no snappy
+  compression. Auto-loads; inert until a `Manager` is used.
 - **excimer 1.2.6 / opentelemetry 1.2.1** as per-ext downloads — the
   observability pair. `excimer` is Wikimedia's sampling profiler: unlike
   xdebug (step debugging), pcov (coverage) and spx (flame-graph UI), it is
@@ -214,6 +220,7 @@ fetches the matching per-store-path tarballs on demand:
 | **opentelemetry** *(loads at 50-)* | — |
 | **parallel** *(ZTS only)* | — (pthreads come from libc) |
 | **ssh2** | libssh2, openssl, zlib |
+| **mongodb** | openssl, zlib, zstd (libmongoc / libbson / libmongocrypt are vendored) |
 | **gettext** *(Linux)* | — (glibc + musl both implement gettext in libc) |
 | **zstd** | — (libzstd is vendored in the extension source) |
 | **lz4** | — (liblz4 is vendored in the extension source) |
