@@ -643,6 +643,10 @@ jobs:
         include:
           - { os: ubuntu-latest, artifact: linux,  bundle_attr: "release-bundle" }
           - { os: ubuntu-latest, artifact: musl,   bundle_attr: "release-bundle-musl" }
+          # Windows tool bundles: repacks of official upstream Windows builds,
+          # assembled on the ubuntu runner (see `windowsLeg` in flake.nix) and
+          # smoke-tested on a real Windows runner by `smoke-windows-tools`.
+          - { os: ubuntu-latest, artifact: windows, bundle_attr: "release-bundle-windows" }
           - { os: "${{ vars.MAC_MINI_DISABLED != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'mac-mini' || vars.MACOS_RUNNER || 'depot-macos-26' }}", artifact: darwin, bundle_attr: "release-bundle" }
     steps:
       - uses: actions/checkout@v7
@@ -687,6 +691,55 @@ jobs:
           name: release-bundle-${{ matrix.artifact }}
           path: result/
           if-no-files-found: error
+
+  # Smoke-test the Windows tool bundles on a real Windows runner. The
+  # windows leg is assembled on ubuntu by repacking upstream zips, so no
+  # job before this one ever runs a Windows binary. Walks every Windows
+  # tool manifest in the bundle, checks its blob is present, extracts it
+  # the way bougie does (zstd + tar, `install/` prefix), and runs a
+  # per-tool version check. A tool with no check fails the job, so a new
+  # Windows tool can't ship untested.
+  smoke-windows-tools:
+    name: smoke-test Windows tool bundles
+    runs-on: windows-latest
+    needs: [assemble]
+    permissions:
+      contents: read
+    steps:
+      - name: Download Windows release-bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: release-bundle-windows
+          path: bundle/
+
+      - name: Extract and run every Windows tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          # zstd ships on the windows-latest image; install it if a future
+          # image drops it.
+          if ! command -v zstd >/dev/null; then
+            choco install zstandard -y --no-progress
+            export PATH="/c/ProgramData/chocolatey/bin:$PATH"
+          fi
+          manifests=(bundle/versions/*/targets/x86_64-pc-windows-msvc/manifests/tool/**/*.json)
+          [ "${#manifests[@]}" -gt 0 ] || { echo "FATAL: no Windows tool manifests in the bundle" >&2; exit 1; }
+          for m in "${manifests[@]}"; do
+            name="$(jq -r .name "$m")"
+            sha="$(jq -r .blob.sha256 "$m")"
+            blob="bundle/blobs/${sha:0:2}/$sha"
+            [ -f "$blob" ] || { echo "FATAL: $name: blob $blob missing" >&2; exit 1; }
+            [ "$(sha256sum "$blob" | cut -d' ' -f1)" = "$sha" ] || { echo "FATAL: $name: blob hash mismatch" >&2; exit 1; }
+            dir="tools/$name"
+            mkdir -p "$dir"
+            zstd -dc "$blob" | tar -xf - -C "$dir"
+            echo "== $name ($(jq -r .version "$m"))"
+            case "$name" in
+              mailpit) "$dir/install/bin/mailpit.exe" version ;;
+              *) echo "FATAL: no Windows smoke check for tool '$name'; add one here" >&2; exit 1 ;;
+            esac
+          done
 
   # Phase 9 — Reproducibility audit.
   # Runs in parallel with assemble (needs only build-tarball). Builds
@@ -758,7 +811,7 @@ jobs:
   publish:
     name: prepare publish tree
     runs-on: ubuntu-latest
-    needs: [build-tarball, build-mariadb, build-redis, build-erlang, distro-matrix, assemble]
+    needs: [build-tarball, build-mariadb, build-redis, build-erlang, distro-matrix, assemble, smoke-windows-tools]
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read   # no Pages/Releases push
@@ -787,6 +840,12 @@ jobs:
           name: release-bundle-darwin
           path: bundles/darwin/
 
+      - name: Download Windows release-bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: release-bundle-windows
+          path: bundles/windows/
+
       - name: Merge per-leg trees
         # Each leg's bundle shares the same index.json schema (generated is
         # the reproducible per-leg sentinel) but has a disjoint
@@ -794,7 +853,7 @@ jobs:
         # deep-merges the index.json .targets maps, stamps `generated` with
         # wall-clock-now, then splits into merged/ and index_tree/ (the
         # latter excludes blobs/, ready for signing).
-        run: nix run .#merge-publish-tree -- bundles/linux bundles/musl bundles/darwin .
+        run: nix run .#merge-publish-tree -- bundles/linux bundles/musl bundles/darwin bundles/windows .
 
       - name: Validate tree locally
         # Each leg's release-bundle was built with the workflow-level

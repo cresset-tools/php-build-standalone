@@ -23,6 +23,15 @@ for the distribution wire format see `DISTRIBUTION.md`.
   (musl 1.2.5 via nixpkgs `pkgsMusl`, dynamically linked against system musl —
   runs on Alpine; PHP + extensions only, no service/tool bundles — added 0.2.5),
   and `aarch64-apple-darwin` (macOS 11+). No aarch64-linux yet.
+  **`x86_64-pc-windows-msvc` carries tool bundles only** (no PHP: bougie
+  gets Windows PHP from windows.php.net). The `windowsLeg` in `flake.nix`
+  builds it on the x86_64-linux runner by repacking official upstream
+  Windows zips at pinned hashes (`platforms."x86_64-windows"` in
+  `sources.nix`); nothing is compiled for Windows. Manifests record
+  `libc = { family = "msvc"; min = "10.0"; }`. Today: mailpit. Each tool
+  is added as bougie's Windows supervisor learns to run it (bougie's
+  `WINDOWS_SERVICES_PLAN.md`), and each needs a check in the
+  `smoke-windows-tools` CI job, which runs it on a Windows runner.
 - **Per-ext tarballs:** xdebug, imagick, redis, memcached, vips *(Linux only)*,
   igbinary, msgpack, apcu, pcov, spx, ev, event, uv, amqp, excimer,
   opentelemetry, zstd, lz4, lzf, snappy, parallel *(ZTS only)*,
@@ -58,7 +67,8 @@ for the distribution wire format see `DISTRIBUTION.md`.
   splice (`frozen/*.json`), reproducibility audit. Public hosts:
   `index.bougie.tools` and `blobs.bougie.tools`.
 - **CI:** `.github/workflows/build.yml` builds the matrix per-leg
-  (Linux + Darwin), assembles `release-bundle-{linux,darwin}` artifacts,
+  (Linux + Darwin), assembles `release-bundle-{linux,musl,darwin,windows}`
+  artifacts (the windows bundle is smoke-tested on `windows-latest`),
   and on `v*` tag runs `publish` which merges, validates, signs, uploads
   `publish-tree`, and rsyncs to the cresset-tools/infra origin (CAX11 +
   Cloud Volume).

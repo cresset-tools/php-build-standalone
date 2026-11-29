@@ -46,7 +46,10 @@ build matrix in `.github/workflows/build.yml` and emitted into
 manifests by `tarball.nix`. It encodes `(arch, os, libc)` in a
 single token: `x86_64-unknown-linux-gnu` is x86_64 Linux glibc,
 `x86_64-unknown-linux-musl` is x86_64 Linux musl,
-`aarch64-apple-darwin` is Apple Silicon macOS. Using the triple
+`aarch64-apple-darwin` is Apple Silicon macOS, and
+`x86_64-pc-windows-msvc` is x86_64 Windows (tool sections only; its
+manifests carry `libc = {"family": "msvc", "min": "10.0"}`, where `min`
+is the Windows version floor). Using the triple
 instead of separate `os`/`arch`/`libc` fields keeps the tag
 unambiguous and matches existing tooling in the build pipeline.
 

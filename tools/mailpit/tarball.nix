@@ -23,7 +23,16 @@ let
   # so the manifest's provenance is self-describing.
   bundledLibraries = { mailpit = mailpitVersion; };
 
-  libcAttr = if stdenv.isDarwin
+  # Windows (`x86_64-pc-windows-msvc`) is built on the x86_64-linux
+  # runner, so `stdenv` says Linux; key off the target instead. Go's
+  # Windows builds need Windows 10+, recorded as `msvc` / `10.0` (bougie
+  # treats `libc` as informational).
+  isWindows = target == "x86_64-pc-windows-msvc";
+  exe = if isWindows then "mailpit.exe" else "mailpit";
+
+  libcAttr = if isWindows
+    then { family = "msvc";   min = "10.0"; }
+    else if stdenv.isDarwin
     then { family = "darwin"; min = "@MIN_MACOS@"; }
     else { family = "gnu";    min = "@LIBC_MIN@"; };
 
@@ -44,7 +53,7 @@ let
       size = "@TARBALL_SIZE@";
     };
     closure = [];
-    binaries = [ "mailpit" ];
+    binaries = [ exe ];
     bundled_libraries = bundledLibraries;
     build_info = {
       nixpkgs_rev = nixpkgsRev;
@@ -58,7 +67,10 @@ let
   # probe falls back to the GLIBC_2.2.5 floor (it runs on any glibc).
   # On Darwin, read the Mach-O LC_BUILD_VERSION minos like the other
   # tools do.
-  libcProbeAndSub = if stdenv.isDarwin then ''
+  libcProbeAndSub = if isWindows then ''
+    # PE binary: no GLIBC symbols to probe, and the floor is fixed above.
+    libc_sed=()
+  '' else if stdenv.isDarwin then ''
     min_macos=$( { find ${mailpit} -type f \( -name '*.dylib' -o -path '*/bin/*' \) -print0 \
         | xargs -0 -r /usr/bin/otool -l 2>/dev/null \
         | awk '/LC_BUILD_VERSION/{flag=1; next} flag && /minos /{print $2; flag=0}' \
@@ -93,7 +105,7 @@ pkgs.stdenvNoCC.mkDerivation {
 
   nativeBuildInputs = with pkgs;
     [ gnutar zstd coreutils gnused findutils gawk ]
-    ++ lib.optionals (!stdenv.isDarwin) [ binutils-unwrapped ];
+    ++ lib.optionals (!stdenv.isDarwin && !isWindows) [ binutils-unwrapped ];
 
   installPhase = ''
     runHook preInstall

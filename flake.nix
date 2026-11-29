@@ -1266,6 +1266,65 @@
       muslLegKey = "x86_64-linux-musl";
       ctxMusl = contextForLeg { system = "x86_64-linux"; libc = "musl"; };
 
+      # The Windows leg (`x86_64-pc-windows-msvc`): tool bundles only, built
+      # on the x86_64-linux runner. Nothing here compiles for Windows; each
+      # tool repacks an official upstream Windows build (zip at a pinned
+      # hash) into the standard install/ tarball + `kind=tool` manifest, so
+      # plain Linux Nix can produce it. Windows PHP itself is not published
+      # here (bougie gets it from windows.php.net), so this leg skips
+      # contextForLeg and its whole toolchain. Services are added one at a
+      # time as bougie's Windows supervisor learns to run them; see bougie's
+      # WINDOWS_SERVICES_PLAN.md.
+      windowsLeg =
+        let
+          pkgs = import nixpkgs { system = "x86_64-linux"; };
+          sources = import ./shared/sources.nix;
+          nixpkgsRev = nixpkgs.rev or "dirty";
+          target = "x86_64-pc-windows-msvc";
+
+          # Flatten a tarball derivation's outputs into a release dir, the
+          # same shape every other leg's `<tool>Release` has.
+          releaseOf = pname: version: tarball: pkgs.stdenvNoCC.mkDerivation {
+            inherit pname version;
+            dontUnpack = true;
+            dontConfigure = true;
+            dontBuild = true;
+            dontFixup = true;
+            nativeBuildInputs = [ pkgs.coreutils ];
+            installPhase = ''
+              mkdir -p "$out"
+              cp -a ${tarball}/. "$out/" && chmod -R u+w "$out"
+            '';
+          };
+
+          mailpitSpec = sources.mailpit;
+          mailpit = pkgs.callPackage ./tools/mailpit/mailpit.nix {
+            inherit mailpitSpec;
+            target = "x86_64-windows";
+          };
+          mailpitTarball = pkgs.callPackage ./tools/mailpit/tarball.nix {
+            inherit mailpit sources nixpkgsRev target;
+            mailpitVersion = mailpitSpec.version;
+          };
+          mailpitRelease = releaseOf "pbs-release-mailpit-windows" mailpitSpec.version mailpitTarball;
+
+          frozenFiles =
+            let allFiles = pkgs.lib.filesystem.listFilesRecursive ./frozen;
+            in builtins.filter
+                 (f: pkgs.lib.hasSuffix ".json" (builtins.baseNameOf f))
+                 allFiles;
+        in {
+          inherit mailpit mailpitTarball mailpitRelease;
+          # index.nix skips frozen entries for targets a leg didn't build,
+          # so passing the shared frozen set is safe and keeps future
+          # Windows freezes working without a flake change.
+          index = pkgs.callPackage ./shared/index.nix {
+            releases = [ mailpitRelease ];
+            yanksFile = ./yanks.json;
+            inherit frozenFiles indexHost blobHost publishVersion gitCommit gitRef;
+          };
+        };
+
       ctx = forEach contextFor;
     in
     {
@@ -1440,6 +1499,10 @@
           # in (like the darwin leg). Kept under x86_64-linux so the
           # reserved packages.<system> schema stays valid-system-keyed.
           release-bundle-musl = ctxMusl.index;
+          # The Windows leg's publishable tree (tool bundles only; see
+          # `windowsLeg`). Built and merged exactly like the musl bundle.
+          release-bundle-windows = windowsLeg.index;
+          mailpit-windows-release = windowsLeg.mailpitRelease;
         });
 
       # Custom outputs (flake-schemas, not the reserved packages.<system>)
