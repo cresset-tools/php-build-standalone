@@ -1170,6 +1170,14 @@
         url = "https://github.com/axllent/mailpit/releases/download/v1.30.2/mailpit-darwin-arm64.tar.gz";
         sha256 = "05b92a4b804c34b0f6e665a482a1141be64256f500ecf23a204c2084a27a248b";
       };
+      # Windows: built on the x86_64-linux runner by repacking the official
+      # zip; no Windows toolchain is involved (see `windowsLeg` in
+      # flake.nix). The archive holds `mailpit.exe` + LICENSE + README at
+      # the root.
+      "x86_64-windows" = {
+        url = "https://github.com/axllent/mailpit/releases/download/v1.30.2/mailpit-windows-amd64.zip";
+        sha256 = "e36a51e1386a7360e9af6e95e18e6fd5d92f55b12c4c5ea5fe10c24d6203f76c";
+      };
     };
   };
 

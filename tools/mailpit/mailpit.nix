@@ -23,11 +23,20 @@
 #
 # Upstream's archive holds `mailpit`, `LICENSE`, `README.md` at the root
 # (no top-level directory); we keep only the binary.
+#
+# Windows (`target = "x86_64-windows"`): the same repack, built on the
+# x86_64-linux runner. Upstream ships a .zip holding `mailpit.exe`, so
+# the output is `$out/bin/mailpit.exe`. Nothing here executes it.
 { pkgs, mailpitSpec, target ? if pkgs.stdenv.isDarwin then "aarch64-darwin" else "x86_64-linux" }:
 let
   platformSpec = mailpitSpec.platforms.${target} or
     (throw "tools/mailpit/mailpit.nix: no Mailpit tarball pinned for system ${target}");
   src = pkgs.fetchurl { inherit (platformSpec) url sha256; };
+  isWindows = target == "x86_64-windows";
+  exe = if isWindows then "mailpit.exe" else "mailpit";
+  unpackCmd = if isWindows
+    then "unzip -q ${src} -d unpack"
+    else "tar -xf ${src} -C unpack";
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "pbs-mailpit";
@@ -45,25 +54,26 @@ pkgs.stdenvNoCC.mkDerivation {
   # build (see header).
   dontFixup = true;
 
-  nativeBuildInputs = with pkgs; [ gnutar coreutils ];
+  nativeBuildInputs = with pkgs; [ gnutar coreutils ]
+    ++ pkgs.lib.optionals isWindows [ unzip ];
 
   installPhase = ''
     runHook preInstall
 
     mkdir -p "$out/bin" unpack
-    tar -xf ${src} -C unpack
-    install -m 0755 unpack/mailpit "$out/bin/mailpit"
+    ${unpackCmd}
+    install -m 0755 unpack/${exe} "$out/bin/${exe}"
 
     # Audit: a static Go binary built outside Nix must not reference
     # /nix/store. A leak here would be a packaging bug, not an upstream
     # concern. Cheap to verify.
-    if grep -aqI '/nix/store/' "$out/bin/mailpit"; then
+    if grep -aqI '/nix/store/' "$out/bin/${exe}"; then
       echo "FATAL: /nix/store reference leaked into mailpit binary" >&2
       exit 1
     fi
 
     # Sanity: confirm bin/mailpit is present + executable.
-    [ -x "$out/bin/mailpit" ] || { echo "FATAL: $out/bin/mailpit not present/executable" >&2; exit 1; }
+    [ -x "$out/bin/${exe}" ] || { echo "FATAL: $out/bin/${exe} not present/executable" >&2; exit 1; }
 
     runHook postInstall
   '';
