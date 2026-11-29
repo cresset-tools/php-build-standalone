@@ -1,0 +1,130 @@
+{
+  "entries": [
+    {
+      "frozen_at": "2026-11-29T10:06:34Z",
+      "kind": "tool",
+      "manifest": {
+        "binaries": [
+          "opensearch",
+          "opensearch-cli",
+          "opensearch-keystore",
+          "opensearch-plugin",
+          "opensearch-shard"
+        ],
+        "blob": {
+          "sha256": "87d54da6862a7cbb41e2100e1be050c732bed448512c4115e9bdeba359d2b6f7",
+          "size": 104727407,
+          "url": "{BLOB_BASE}/blobs/87/87d54da6862a7cbb41e2100e1be050c732bed448512c4115e9bdeba359d2b6f7"
+        },
+        "build_info": {
+          "nixpkgs_rev": "549bd84d6279f9852cae6225e372cc67fb91a4c1",
+          "output_tree_sha256": "3d795e637285304c736d3ab32ee6a2190d4d50e2d325234f8d34aaed9ded10da"
+        },
+        "bundled_libraries": {
+          "opensearch": "2.19.5",
+          "opensearch-analysis-icu": "2.19.5",
+          "opensearch-analysis-phonetic": "2.19.5"
+        },
+        "closure": [],
+        "flavor": "default",
+        "kind": "tool",
+        "libc": {
+          "family": "darwin",
+          "min": "11.0"
+        },
+        "name": "opensearch",
+        "requires_tools": [
+          {
+            "link_into": "jdk",
+            "manifest_url": "https://index.bougie.tools/versions/r44575407992/targets/aarch64-apple-darwin/manifests/tool/jdk/21.0.11+10/jdk-21.0.11_10-aarch64-apple-darwin-default.json",
+            "name": "jdk",
+            "tag": "jdk-21.0.11_10-aarch64-apple-darwin-default",
+            "version": "21.0.11+10"
+          }
+        ],
+        "schema": 1,
+        "tag": "opensearch-2.19.5-aarch64-apple-darwin-default",
+        "target": "aarch64-apple-darwin",
+        "version": "2.19.5"
+      },
+      "name": "opensearch",
+      "reason": "superseded by 2.19.8",
+      "section_entry": {
+        "flavor": "default",
+        "manifest": {
+          "path": "/versions/r44575407992/targets/aarch64-apple-darwin/manifests/tool/opensearch/2.19.5/opensearch-2.19.5-aarch64-apple-darwin-default.json",
+          "sha256": "7008116c23b40a5fe5aa31c20f2aba2234c6d8424a26f549117c12c5e306ac24"
+        },
+        "tag": "opensearch-2.19.5-aarch64-apple-darwin-default",
+        "version": "2.19.5",
+        "yanked": false
+      },
+      "tag": "opensearch-2.19.5-aarch64-apple-darwin-default",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "frozen_at": "2026-11-29T10:06:34Z",
+      "kind": "tool",
+      "manifest": {
+        "binaries": [
+          "opensearch",
+          "opensearch-cli",
+          "opensearch-keystore",
+          "opensearch-plugin",
+          "opensearch-shard"
+        ],
+        "blob": {
+          "sha256": "87d54da6862a7cbb41e2100e1be050c732bed448512c4115e9bdeba359d2b6f7",
+          "size": 104727407,
+          "url": "{BLOB_BASE}/blobs/87/87d54da6862a7cbb41e2100e1be050c732bed448512c4115e9bdeba359d2b6f7"
+        },
+        "build_info": {
+          "nixpkgs_rev": "549bd84d6279f9852cae6225e372cc67fb91a4c1",
+          "output_tree_sha256": "3d795e637285304c736d3ab32ee6a2190d4d50e2d325234f8d34aaed9ded10da"
+        },
+        "bundled_libraries": {
+          "opensearch": "2.19.5",
+          "opensearch-analysis-icu": "2.19.5",
+          "opensearch-analysis-phonetic": "2.19.5"
+        },
+        "closure": [],
+        "flavor": "default",
+        "kind": "tool",
+        "libc": {
+          "family": "gnu",
+          "min": "2.2.5"
+        },
+        "name": "opensearch",
+        "requires_tools": [
+          {
+            "link_into": "jdk",
+            "manifest_url": "https://index.bougie.tools/versions/r44575407992/targets/x86_64-unknown-linux-gnu/manifests/tool/jdk/21.0.11+10/jdk-21.0.11_10-x86_64-unknown-linux-gnu-default.json",
+            "name": "jdk",
+            "tag": "jdk-21.0.11_10-x86_64-unknown-linux-gnu-default",
+            "version": "21.0.11+10"
+          }
+        ],
+        "schema": 1,
+        "tag": "opensearch-2.19.5-x86_64-unknown-linux-gnu-default",
+        "target": "x86_64-unknown-linux-gnu",
+        "version": "2.19.5"
+      },
+      "name": "opensearch",
+      "reason": "superseded by 2.19.8",
+      "section_entry": {
+        "flavor": "default",
+        "manifest": {
+          "path": "/versions/r44575407992/targets/x86_64-unknown-linux-gnu/manifests/tool/opensearch/2.19.5/opensearch-2.19.5-x86_64-unknown-linux-gnu-default.json",
+          "sha256": "448ab3912827fbf306ff2f1f6e57fa0de82fd1bc59acb7c8f5ecf701cd1888a4"
+        },
+        "tag": "opensearch-2.19.5-x86_64-unknown-linux-gnu-default",
+        "version": "2.19.5",
+        "yanked": false
+      },
+      "tag": "opensearch-2.19.5-x86_64-unknown-linux-gnu-default",
+      "target": "x86_64-unknown-linux-gnu"
+    }
+  ],
+  "name": "opensearch",
+  "schema": 1
+}
