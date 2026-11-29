@@ -651,6 +651,20 @@
     };
   };
 
+  # parallel PECL extension. Userland threads: parallel\Runtime, Future,
+  # Channel and Events. Requires a thread-safe interpreter — config.m4
+  # aborts on NTS — so it is built for the zts flavor only (see
+  # ztsOnlyExtensions below). No external C-library; pthreads come from
+  # libc. 1.2.x declares <min>8.0.0</min>. 1.2.16 is the first release
+  # that runs on PHP 8.6; earlier ones build there and then segfault.
+  parallelVersions = {
+    "1.2" = {
+      version = "1.2.16";
+      url = "https://pecl.php.net/get/parallel-1.2.16.tgz";
+      sha256 = "c4bde596cd26f72bef0701b4b52678d9c6aced30163eddccb405d1c8dc1674eb";
+    };
+  };
+
   # opentelemetry PECL extension. Registers zend_observer fcall handlers so
   # the userland open-telemetry/* Composer packages can auto-instrument
   # function calls without patching application code. Without it those
@@ -873,6 +887,11 @@
       "lzf"
     ];
   };
+
+  # PECL extensions that only exist for thread-safe PHP. flake.nix drops
+  # them from every non-zts variant's tree and extension set, the same way
+  # extensionUnavailable drops an extension from a minor.
+  ztsOnlyExtensions = [ "parallel" ];
 
   # The key into phpVersions that `default` and the unqualified CLI output
   # should resolve to. Bump this when a new stable PHP is promoted.

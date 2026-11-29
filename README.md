@@ -208,6 +208,7 @@ fetches the matching per-store-path tarballs on demand:
 | **amqp** | librabbitmq, openssl, zlib |
 | **excimer** | — (librt/pthread come from libc) |
 | **opentelemetry** *(loads at 50-)* | — |
+| **parallel** *(ZTS only)* | — (pthreads come from libc) |
 | **gettext** *(Linux)* | — (glibc + musl both implement gettext in libc) |
 | **zstd** | — (libzstd is vendored in the extension source) |
 | **lz4** | — (liblz4 is vendored in the extension source) |
