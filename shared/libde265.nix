@@ -4,17 +4,9 @@
 # write, and skipping x265 keeps the dep tree small + sidesteps the
 # GPL-licensed encoder.
 #
-# `--disable-dec265 --disable-sherlock265` skip the example/test
-# binaries (they bake build-time prefix into RPATH otherwise).
+# CMake-based since 1.1.0 (the autotools build is gone); see
+# build-libde265.sh.
 { mkDep }:
 mkDep {
   name = "libde265";
-  builder = "autotools";
-  configureFlags = [
-    "--disable-dec265"
-    "--disable-sherlock265"
-    "--disable-encoder"
-  ];
-  postInstallCleanup = [ "bin" "share" ];
-  auditLibs = [ "libde265" ];
 }

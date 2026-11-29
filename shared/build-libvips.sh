@@ -60,8 +60,8 @@ meson setup "$build_dir" \
   --auto-features=disabled \
   -Dexamples=false \
   -Dcplusplus=false \
-  -Ddoxygen=false \
-  -Dgtk_doc=false \
+  -Dcpp-docs=false \
+  -Ddocs=false \
   -Dvapi=false \
   -Dintrospection=disabled \
   -Dmodules=disabled \

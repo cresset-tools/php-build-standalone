@@ -199,26 +199,26 @@
   # (DEFLATE) + libjpeg-turbo (JPEG-in-TIFF). lzma/zstd backends are off
   # to match the rest of the bundle. Pulled in by ImageMagick's --with-tiff.
   libtiff = {
-    url = "https://download.osgeo.org/libtiff/tiff-4.7.0.tar.gz";
-    sha256 = "67160e3457365ab96c5b3286a0903aa6e78bdc44c4bc737d2e486bcecb6ba976";
-    version = "4.7.0";
+    url = "https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz";
+    sha256 = "672bd7d10aee4606171afb864f3570b83340f6a33e2c186dc0512f7145ffdf6a";
+    version = "4.7.2";
   };
 
   # lcms2 — Little CMS color-management library. ImageMagick uses it for
   # ICC-profile-aware color conversion (--with-lcms). Self-contained, no
   # external deps.
   lcms2 = {
-    url = "https://github.com/mm2/Little-CMS/releases/download/lcms2.17/lcms2-2.17.tar.gz";
-    sha256 = "d11af569e42a1baa1650d20ad61d12e41af4fead4aa7964a01f93b08b53ab074";
-    version = "2.17";
+    url = "https://github.com/mm2/Little-CMS/releases/download/lcms2.20/lcms2-2.20.tar.gz";
+    sha256 = "18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9";
+    version = "2.20";
   };
 
   # openjpeg — JPEG 2000 (.jp2) codec, ImageMagick delegate. Cmake-based.
   # The github archive extracts to openjpeg-<ver>/.
   openjpeg = {
-    url = "https://github.com/uclouvain/openjpeg/archive/refs/tags/v2.5.3.tar.gz";
-    sha256 = "368fe0468228e767433c9ebdea82ad9d801a3ad1e4234421f352c8b06e7aa707";
-    version = "2.5.3";
+    url = "https://github.com/uclouvain/openjpeg/archive/refs/tags/v2.5.4.tar.gz";
+    sha256 = "a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a";
+    version = "2.5.4";
   };
 
   # libde265 — HEVC/H.265 decoder, used as the decoder backend for libheif.
@@ -226,18 +226,18 @@
   # not write, and skipping x265 keeps the dep tree small + sidesteps the
   # GPL-licensed encoder.
   libde265 = {
-    url = "https://github.com/strukturag/libde265/releases/download/v1.0.16/libde265-1.0.16.tar.gz";
-    sha256 = "b92beb6b53c346db9a8fae968d686ab706240099cdd5aff87777362d668b0de7";
-    version = "1.0.16";
+    url = "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz";
+    sha256 = "554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905";
+    version = "1.1.3";
   };
 
   # libheif — HEIF/HEIC container library; ImageMagick delegate (--with-heic).
   # Cmake-based. Decode-only configuration — depends on libde265 only;
   # libaom / x265 / dav1d / kvazaar / svt-av1 encoders are all disabled.
   libheif = {
-    url = "https://github.com/strukturag/libheif/releases/download/v1.20.1/libheif-1.20.1.tar.gz";
-    sha256 = "55cc76b77c533151fc78ba58ef5ad18562e84da403ed749c3ae017abaf1e2090";
-    version = "1.20.1";
+    url = "https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz";
+    sha256 = "f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475";
+    version = "1.23.7";
   };
 
   # ImageMagick — image manipulation library. The C library ImageMagick (7.x
@@ -249,9 +249,9 @@
   # Tarball extracts to ImageMagick-<version>/ (Pascal-cased), not
   # imagemagick-<version>/.
   imagemagick = {
-    url = "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-21.tar.gz";
-    sha256 = "4ba5b81797910efa93e65fb5a02b496284b8069d64513c6d2687c80d180dd70f";
-    version = "7.1.2-21";
+    url = "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-36.tar.gz";
+    sha256 = "5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167";
+    version = "7.1.2-36";
   };
 
   # libffi — closures / FFI runtime. Required transitively by glib (GObject
@@ -259,18 +259,18 @@
   # build it from upstream rather than relying on a system copy so the musl
   # / old-glibc Linux portability story stays intact.
   libffi = {
-    url = "https://github.com/libffi/libffi/releases/download/v3.4.8/libffi-3.4.8.tar.gz";
-    sha256 = "bc9842a18898bfacb0ed1252c4febcc7e78fa139fd27fdc7a3e30d9d9356119b";
-    version = "3.4.8";
+    url = "https://github.com/libffi/libffi/releases/download/v3.8.2/libffi-3.8.2.tar.gz";
+    sha256 = "a699fda2b090c4b46cb79cf60c4dacfce480eb05742c0de66acf3af174a47f92";
+    version = "3.8.2";
   };
 
   # PCRE2 — Perl-compatible regex engine. Required by glib (GRegex);
   # glib 2.74+ removed the ability to use a bundled PCRE copy. Built with
   # 8-bit code units (the configure default; matches every distro packaging).
   pcre2 = {
-    url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.45/pcre2-10.45.tar.gz";
-    sha256 = "0e138387df7835d7403b8351e2226c1377da804e0737db0e071b48f07c9d12ee";
-    version = "10.45";
+    url = "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz";
+    sha256 = "929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae";
+    version = "10.49";
   };
 
   # proxy-libintl — Darwin-only stub for the gettext intl API. macOS's
@@ -281,9 +281,9 @@
   # Nix sandbox. We pre-populate subprojects/proxy-libintl/ from this
   # tarball in build-glib.sh.
   proxy-libintl = {
-    url = "https://github.com/frida/proxy-libintl/archive/refs/tags/0.4.tar.gz";
-    sha256 = "13ef3eea0a3bc0df55293be368dfbcff5a8dd5f4759280f28e030d1494a5dffb";
-    version = "0.4";
+    url = "https://github.com/frida/proxy-libintl/archive/refs/tags/0.5.tar.gz";
+    sha256 = "f7a1cbd7579baaf575c66f9d99fb6295e9b0684a28b095967cfda17857595303";
+    version = "0.5";
   };
 
   # GLib — the GLib/GObject/GIO foundation. Required by libvips (libvips's
@@ -304,9 +304,9 @@
   # configure does not accept it as an alternative. Trivially-built
   # autotools dep, no transitive deps.
   expat = {
-    url = "https://github.com/libexpat/libexpat/releases/download/R_2_7_2/expat-2.7.2.tar.xz";
-    sha256 = "21b778b34ec837c2ac285aef340f9fb5fa063a811b21ea4d2412a9702c88995c";
-    version = "2.7.2";
+    url = "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz";
+    sha256 = "61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa";
+    version = "2.11.0";
   };
 
   # libvips — image processing library; consumed by the vips PECL extension
@@ -318,9 +318,9 @@
   # ImageMagick from libvips even though we bundle it elsewhere), pdfium,
   # cgif, matio, niftiio, nifticlib, fontconfig, pangocairo.
   libvips = {
-    url = "https://github.com/libvips/libvips/releases/download/v8.16.1/vips-8.16.1.tar.xz";
-    sha256 = "d114d7c132ec5b45f116d654e17bb4af84561e3041183cd4bfd79abfb85cf724";
-    version = "8.16.1";
+    url = "https://github.com/libvips/libvips/releases/download/v8.18.8/vips-8.18.8.tar.xz";
+    sha256 = "7871fc98498d90879d866b7de46cb52209dc859de7662dd6f596e7b0ff95014b";
+    version = "8.18.8";
   };
 
   # libgmp — GNU Multiple Precision arithmetic library. PHP's ext/gmp wraps
@@ -375,9 +375,9 @@
   # extracts to libuv-v<version>/ (leading `v`), which the build script
   # accounts for.
   libuv = {
-    url = "https://dist.libuv.org/dist/v1.52.1/libuv-v1.52.1.tar.gz";
-    sha256 = "66d511b9e6e334c0e62279eb234fbfb2b3110b1479c09b95b44c7afca8cff9e7";
-    version = "1.52.1";
+    url = "https://dist.libuv.org/dist/v1.53.0/libuv-v1.53.0.tar.gz";
+    sha256 = "cb0d6dd2128d5a95bd242c6cc982a24fe608fa93da57b6b4ec763b0018c53e64";
+    version = "1.53.0";
   };
 
   # libmemcached — the awesomized/libmemcached-awesome fork, the maintained
@@ -408,9 +408,9 @@
   # libzstd and finds it through pkg-config. Plain-Makefile build of lib/
   # only (no CLI) — see build-zstd.sh.
   zstd = {
-    url = "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz";
-    sha256 = "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3";
-    version = "1.5.7";
+    url = "https://github.com/facebook/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz";
+    sha256 = "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8";
+    version = "1.6.0";
   };
 
   # lz4 — LZ4 compression library. Consumed only by the redis PECL extension
@@ -579,9 +579,9 @@
   # MessagePack format implementation is vendored in the PECL source.
   msgpackVersions = {
     "3.0" = {
-      version = "3.0.0";
-      url = "https://pecl.php.net/get/msgpack-3.0.0.tgz";
-      sha256 = "55306a84797d399c6b269181ec484634f18bea1330bbd9d7405043c597de69cd";
+      version = "3.0.1";
+      url = "https://pecl.php.net/get/msgpack-3.0.1.tgz";
+      sha256 = "e30be355ab79aaea4568692fbd6073fd7c7f50ea8d3cf12edce40fc0c921d868";
     };
   };
 
@@ -644,9 +644,9 @@
   # C-library — POSIX shm/mmap only. 5.1.x covers PHP 7.0 through 8.5.
   apcuVersions = {
     "5.1" = {
-      version = "5.1.24";
-      url = "https://pecl.php.net/get/apcu-5.1.24.tgz";
-      sha256 = "5c28a55b27082c69657e25b7ecf553e2cf6b74ec3fa77d6b76f4fb982e001e43";
+      version = "5.1.28";
+      url = "https://pecl.php.net/get/apcu-5.1.28.tgz";
+      sha256 = "ca9c1820810a168786f8048a4c3f8c9e3fd941407ad1553259fb2e30b5f057bf";
     };
   };
 
@@ -783,9 +783,9 @@
   # DL_FETCH_SYMBOL at MINIT, so uv.so dlopens with or without ext/sockets.
   uvVersions = {
     "0.3" = {
-      version = "0.3.0";
-      url = "https://pecl.php.net/get/uv-0.3.0.tgz";
-      sha256 = "a11f9c987f4c466b70c79050714fcf0c916753c560421279bbe0f6b7dc737d3e";
+      version = "0.3.1";
+      url = "https://pecl.php.net/get/uv-0.3.1.tgz";
+      sha256 = "1b18d961543f76eebae300893987b3f198874d9f039cf472ac6257f85a28db77";
     };
     "0.3.1" = {
       version = "0.3.1";
@@ -945,9 +945,9 @@
   # surprises on minimal containers and distros that strip libxcrypt.
   # MariaDB's auth plugins use crypt() for password hashing.
   libxcrypt = {
-    url = "https://github.com/besser82/libxcrypt/releases/download/v4.4.36/libxcrypt-4.4.36.tar.xz";
-    sha256 = "e5e1f4caee0a01de2aee26e3138807d6d3ca2b8e67287966d1fefd65e1fd8943";
-    version = "4.4.36";
+    url = "https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz";
+    sha256 = "71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071";
+    version = "4.5.2";
   };
 
   # MariaDB server. 11.4 is the current LTS line (supported through May 2029).
@@ -1061,9 +1061,9 @@
   # Upstream tarball extracts to otp_src_<version>/ rather than
   # erlang-<version>/; build-erlang.sh handles that.
   erlang = {
-    url = "https://github.com/erlang/otp/releases/download/OTP-27.3.4.11/otp_src_27.3.4.11.tar.gz";
-    sha256 = "9d63382d3e7707c058dabe338114e09ff8228d54d29df794d907d3c8dddde5f9";
-    version = "27.3.4.11";
+    url = "https://github.com/erlang/otp/releases/download/OTP-27.3.4.20/otp_src_27.3.4.20.tar.gz";
+    sha256 = "9717de6c0b7ca569770e09c70aa3d36b88a53d509bacfa8688927fbfd119e7ff";
+    version = "27.3.4.20";
   };
 
   # RabbitMQ. Repackaged from upstream's `generic-unix` release tarball
@@ -1089,9 +1089,9 @@
   # Upstream publishes a sha256 sidecar as well; we use sha512 here for
   # consistency with how tools/opensearch pins upstream's sha512.
   rabbitmq = {
-    url = "https://github.com/rabbitmq/rabbitmq-server/releases/download/v4.2.6/rabbitmq-server-generic-unix-4.2.6.tar.xz";
-    sha512 = "29346cc7fb175a591f67ed957ba462f8b70bebd08b8fddf8a458edca7a6cc4392f5d4c7fd5c461896d0954df1b5b3357d2aaa09413a55bde08c294b079491177";
-    version = "4.2.6";
+    url = "https://github.com/rabbitmq/rabbitmq-server/releases/download/v4.2.9/rabbitmq-server-generic-unix-4.2.9.tar.xz";
+    sha512 = "490b76161a35d50ef747ad5c117b37ef6b72da0a443d693c17f4628091057d50720046b9d4e24206431c8bb06b34af8f12ce7142fc1b910a212bc7b89f3e52a1";
+    version = "4.2.9";
   };
 
   # NSPR — Netscape Portable Runtime. Standalone build (it's a foundation
@@ -1233,19 +1233,19 @@
   #   Pure JVM.
   opensearchVersions = {
     "2" = {
-      url = "https://artifacts.opensearch.org/releases/core/opensearch/2.19.5/opensearch-min-2.19.5-linux-x64.tar.gz";
-      sha512 = "9e74a9510044c53565a5aa72ba6a18cd0dcbe46fdd2666eeaf473528bd2f7ecf1bf0f8461154986270b8565c7feeb9543e246eaa956dd065c98db96fed83c389";
-      version = "2.19.5";
+      url = "https://artifacts.opensearch.org/releases/core/opensearch/2.19.8/opensearch-min-2.19.8-linux-x64.tar.gz";
+      sha512 = "7e86a194c4b3c50c39cf0aded261516e30ee610124496d8c110feafe12b4fdacc702d8fb39ce90d082c5fecdcb98e3b0906a4d93731adc2e5b605ae1a2685e7b";
+      version = "2.19.8";
       plugins = {
         analysis-icu = {
-          url = "https://artifacts.opensearch.org/releases/plugins/analysis-icu/2.19.5/analysis-icu-2.19.5.zip";
-          sha512 = "28df1bf2d505ccd4ec6e4f96150228671e4799d3102f266e651d359206eca68adcd1bd0d31c630b30ad54fbc950dc560aa8781b85d1790a15736d23e91f8b97b";
-          version = "2.19.5";
+          url = "https://artifacts.opensearch.org/releases/plugins/analysis-icu/2.19.8/analysis-icu-2.19.8.zip";
+          sha512 = "7562cd29b74345abe559fb39ca9949d187c7f8d5f9999f49c7ff53dc59d6b963475ca7e2ae605c0c413c9e045309bdb574fdef522c4dfe8daf23a034dc0f9c1e";
+          version = "2.19.8";
         };
         analysis-phonetic = {
-          url = "https://artifacts.opensearch.org/releases/plugins/analysis-phonetic/2.19.5/analysis-phonetic-2.19.5.zip";
-          sha512 = "4994a3017df9cd086e4abe59ed2afe72084fc172c6ec2af953fb10f527e8f740062393e62c82ffd189a91ad930912b87661d82f7e1c5398c0e2b64f77ad1acb6";
-          version = "2.19.5";
+          url = "https://artifacts.opensearch.org/releases/plugins/analysis-phonetic/2.19.8/analysis-phonetic-2.19.8.zip";
+          sha512 = "7e04b4e522c9c7b59e0402f511a4746b329254e851d75047c4d5857fc91a995654198525488bd9c8d7249eff6500d4dffcb1bf5b5c9635d075c4bd489945cbca";
+          version = "2.19.8";
         };
       };
     };
