@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.24](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.23...v0.2.24) (2026-11-29)
+
+
+### Features
+
+* **bougie:** install extensions a manifest lists under requires ([07dd7d8](https://github.com/cresset-tools/php-build-standalone/commit/07dd7d8446cc889d09b0d218b77f231290d2ba30))
+* **ext:** add memcached, with bundled libmemcached ([f8ab5a0](https://github.com/cresset-tools/php-build-standalone/commit/f8ab5a025dd149e172d6a9a5cf90ec4061ae7ee5))
+* **ext:** add the ssh2 extension ([7e19926](https://github.com/cresset-tools/php-build-standalone/commit/7e1992601ad9638c5d293c4d975757396b308de2))
+* **php-runtime:** add the amqp extension, with bundled librabbitmq ([9148403](https://github.com/cresset-tools/php-build-standalone/commit/9148403c18904a4bba3c1f29a7ec2e7717961f51))
+* **php-runtime:** add the parallel extension for ZTS builds ([#137](https://github.com/cresset-tools/php-build-standalone/issues/137)) ([63035cc](https://github.com/cresset-tools/php-build-standalone/commit/63035ccdd999c95fd1960a732004776c657ab76f))
+* **php-runtime:** build OpenSearch 3.10.1 alongside 2.19.5 ([d590037](https://github.com/cresset-tools/php-build-standalone/commit/d5900377f154530d82fc2e6c4ec71cffebf2f1e7))
+* **php-runtime:** build phpredis with zstd and lz4 compression ([a835677](https://github.com/cresset-tools/php-build-standalone/commit/a83567782183fc475d3e3ac4f54471510dc7513b))
+* **php-runtime:** ship the snappy extension ([fbaeff7](https://github.com/cresset-tools/php-build-standalone/commit/fbaeff7d55afa0b3d003a9cf61f445042535af69))
+* **php-runtime:** ship zstd, lz4 and lzf extensions ([b12dfb8](https://github.com/cresset-tools/php-build-standalone/commit/b12dfb8dea2dc93fdd499482fc3d3c3be1b0f628))
+
+
+### Bug Fixes
+
+* **php-runtime:** keep the Mac mini runners off Magic Nix Cache's default ports ([3446e1e](https://github.com/cresset-tools/php-build-standalone/commit/3446e1e95f25b36f69050835e09a8d98c18963b1))
+
 ## [0.2.23](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.22...v0.2.23) (2026-11-24)
 
 
