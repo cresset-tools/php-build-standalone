@@ -369,6 +369,22 @@ else
     emit "NOTICE: ssh2.so not found at $_ssh2_so — skipping ssh2 gate"
 fi
 
+# 4i. mongodb must dlopen and encode BSON. A bare load proves the
+#     openssl / zlib / libzstd RPATH chain resolves; the BSON round-trip
+#     exercises the compiled-in libbson. -n for the same double-load
+#     reason as 4e. Set MONGODB_SO to override.
+emit "mongodb extension"
+_mongodb_so="${MONGODB_SO:-$ext_dir/mongodb.so}"
+if [ -f "$_mongodb_so" ]; then
+    out=$("$PHP" -n -dextension="$_mongodb_so" \
+                  -r 'echo MongoDB\BSON\Document::fromJSON("{\"a\":1}")->get("a") === 1 && class_exists("MongoDB\Driver\Manager") ? "mongodb=ok\n" : "mongodb=broken\n";') \
+        || die "mongodb load failed"
+    printf '%s\n' "$out"
+    [ "$out" = "mongodb=ok" ] || die "mongodb BSON round-trip failed: $out"
+else
+    emit "NOTICE: mongodb.so not found at $_mongodb_so — skipping mongodb gate"
+fi
+
 # 4g. conf.d load order: opentelemetry must come last.
 #     PHP parses conf.d in filename order, and opentelemetry's
 #     check_conflicts() inspects the live module registry at MINIT — it can
