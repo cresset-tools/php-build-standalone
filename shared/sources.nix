@@ -318,9 +318,9 @@
   # ImageMagick from libvips even though we bundle it elsewhere), pdfium,
   # cgif, matio, niftiio, nifticlib, fontconfig, pangocairo.
   libvips = {
-    url = "https://github.com/libvips/libvips/releases/download/v8.18.8/vips-8.18.8.tar.xz";
-    sha256 = "7871fc98498d90879d866b7de46cb52209dc859de7662dd6f596e7b0ff95014b";
-    version = "8.18.8";
+    url = "https://github.com/libvips/libvips/releases/download/v8.19.0/vips-8.19.0.tar.xz";
+    sha256 = "a2eb91459bd12bbe25c5a76e186efb410f56291bec4b8939a40f80228c153464";
+    version = "8.19.0";
   };
 
   # libgmp — GNU Multiple Precision arithmetic library. PHP's ext/gmp wraps
@@ -820,9 +820,9 @@
   # lz4 and snappy, so all three update the same way.
   zstdVersions = {
     "0" = {
-      version = "0.18.0";
-      url = "https://github.com/kjdev/php-ext-zstd/releases/download/0.18.0/zstd-0.18.0.tgz";
-      sha256 = "223d0f77eb5a5e73cf5e7a0652dd8fde7ffdcc843e7f30eeb3998283dec847b9";
+      version = "0.19.1";
+      url = "https://github.com/kjdev/php-ext-zstd/releases/download/0.19.1/zstd-0.19.1.tgz";
+      sha256 = "b280d9e9c146586648b0d4c14720220b9e1aaa1a3083a31ab1665784c90601d0";
     };
   };
 
@@ -830,9 +830,9 @@
   # one attached to the upstream GitHub release. Vendors liblz4 1.10.0.
   lz4Versions = {
     "0" = {
-      version = "0.8.0";
-      url = "https://github.com/kjdev/php-ext-lz4/releases/download/0.8.0/lz4-0.8.0.tgz";
-      sha256 = "b6fde574f1811ec4bad5c44129aecec38f7800fc39246df0d8b31be9e8a60573";
+      version = "0.8.2";
+      url = "https://github.com/kjdev/php-ext-lz4/releases/download/0.8.2/lz4-0.8.2.tgz";
+      sha256 = "940e2e57e76f997d4f00ec1fb8034f14ff3a785458dfeb6d5e4e491194c3c780";
     };
   };
 
