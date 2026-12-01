@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.25](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.24...v0.2.25) (2026-12-01)
+
+
+### Features
+
+* **ext:** add the mongodb extension ([159c2db](https://github.com/cresset-tools/php-build-standalone/commit/159c2db356a3c71c9025d3d210c57c6f7f93d2ed))
+
+
+### Dependencies
+
+* bump pinned upstreams via scripts/update.py ([#157](https://github.com/cresset-tools/php-build-standalone/issues/157)) ([5f98a57](https://github.com/cresset-tools/php-build-standalone/commit/5f98a571c3a55e6da8095215787f8047cbc74667))
+
 ## [0.2.24](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.23...v0.2.24) (2026-11-29)
 
 
