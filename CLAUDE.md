@@ -146,6 +146,10 @@ scripts/
                           lacks a frozen entry covering the superseded tag.
   update-lib.sh / update-php-version.sh
                           version-bump helpers consumed by update/.
+  probe-unavailable.py    weekly: builds each extension extensionUnavailable
+                          lists for the newest PHP minor and drops the
+                          ones that now build (Linux NTS probe; the PR's
+                          build.yml covers the rest).
 
 tests/
   distros.txt + run-matrix.sh + smoke.sh

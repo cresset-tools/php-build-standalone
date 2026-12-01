@@ -930,6 +930,11 @@
   # XtOffsetOf and upstream's `latest` branch has no fix yet. Remove
   # a name once a release builds — via extensionMatrix if the new release
   # should not also move the older minors.
+  #
+  # The weekly update-sources workflow does the removal for the newest
+  # minor: scripts/probe-unavailable.py builds each listed extension at
+  # its current pin and drops the ones that now build, in the weekly PR.
+  # A release outside the tracked series is reported there, not applied.
   extensionUnavailable = {
     "8.1" = [ "protobuf" ];
     "8.6" = [

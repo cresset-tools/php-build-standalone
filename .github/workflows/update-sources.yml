@@ -1,5 +1,7 @@
-# Weekly automated source bump. Runs scripts/update.py against the latest
-# main, then scripts/auto-freeze-superseded.sh to snapshot prior PHP /
+# Weekly automated source bump. Re-tests the extensions listed as
+# unavailable on the newest PHP minor (scripts/probe-unavailable.py), runs
+# scripts/update.py against the latest main, then
+# scripts/auto-freeze-superseded.sh to snapshot prior PHP /
 # service / extension versions into frozen/ from the live index. If
 # anything changed, opens (or refreshes) a PR carrying both the bump
 # and its frozen coverage. The PR then triggers build.yml on every
@@ -91,6 +93,19 @@ jobs:
       - name: Check the version-ordering guard and script coverage
         run: scripts/update.py --self-check
 
+      # Re-test the extensions sources.extensionUnavailable lists for the
+      # newest PHP minor: each is built at its current pin against that
+      # minor (Linux NTS), one at a time, and any that now builds is taken
+      # off the list. That edit rides in this PR, so build.yml then covers
+      # zts, musl and Darwin before a merge. Runs before update.py so the
+      # probe builds against main's already-cached dependency stack.
+      # continue-on-error: a probe failure must not cost the week's bumps;
+      # the script restores sources.nix itself on the way out.
+      - name: Probe extensions unavailable on the newest PHP
+        id: probe
+        continue-on-error: true
+        run: scripts/probe-unavailable.py
+
       - name: Run update.py
         id: update
         env:
@@ -170,6 +185,19 @@ jobs:
             run will retry the dropped bump. If you drop a load-bearing
             bump (PHP, mariadb, redis, mkcert, or an extension series),
             also drop the matching `frozen/` change.
+
+            ### Extensions unavailable on the newest PHP
+
+            `scripts/probe-unavailable.py` built each extension that
+            `extensionUnavailable` lists for the newest minor (Linux NTS
+            only). Any marked **builds** has been taken off the list in
+            this PR, so check its zts, musl and Darwin jobs here before
+            merging; compiling is not the same as working, so also
+            check its smoke gate. "newer upstream" means a release
+            outside the series the pin tracks: adding it is a manual
+            `extensionMatrix` entry.
+
+            ${{ steps.probe.outputs.summary || '_probe did not run_' }}
           labels: |
             automated
             sources
