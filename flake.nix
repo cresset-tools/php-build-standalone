@@ -1226,13 +1226,38 @@
           # service/tool bundles (mariadb, redis, erlang, …) aren't ported
           # to musl yet (and have no musl CI matrix rows), so they're
           # excluded from the musl index; the glibc + darwin legs keep them.
+          #
+          # The tool half is keyed by sources.nix attr and must name exactly
+          # what shared/published-tools.nix lists: the freeze/lint scripts
+          # read that file to decide which bumps need a frozen entry, so a
+          # tool published here but missing there would be dropped from the
+          # index unfrozen on its next bump (rabbitmq 4.2.6, 2026-11-29).
+          publishedTools = import ./shared/published-tools.nix;
+          flatToolReleases = {
+            mariadb = mariadbRelease;
+            redis = redisServerRelease;
+            erlang = erlangRelease;
+            mkcert = mkcertRelease;
+            jdk = jdkRelease;
+            rabbitmq = rabbitmqRelease;
+            mailpit = mailpitRelease;
+          };
+          toolVersionMapReleases = {
+            mysql = map (v: v.mysqlRelease) (builtins.attrValues mysqlVariants);
+            opensearch = map (v: v.opensearchRelease) (builtins.attrValues opensearchVariants);
+          };
+          sameNames = attrs: list:
+            builtins.attrNames attrs == builtins.sort builtins.lessThan list;
+          toolReleases =
+            assert pkgs.lib.assertMsg (sameNames flatToolReleases publishedTools.flat)
+              "flake.nix flatToolReleases (${toString (builtins.attrNames flatToolReleases)}) and shared/published-tools.nix flat (${toString publishedTools.flat}) disagree";
+            assert pkgs.lib.assertMsg (sameNames toolVersionMapReleases publishedTools.versionMaps)
+              "flake.nix toolVersionMapReleases (${toString (builtins.attrNames toolVersionMapReleases)}) and shared/published-tools.nix versionMaps (${toString publishedTools.versionMaps}) disagree";
+            map (n: flatToolReleases.${n}) publishedTools.flat
+            ++ builtins.concatMap (n: toolVersionMapReleases.${n}) publishedTools.versionMaps;
           allReleases =
             (map (v: v.release) (builtins.attrValues variants))
-            ++ pkgs.lib.optionals (!musl) (
-                 [ mariadbRelease redisServerRelease erlangRelease mkcertRelease jdkRelease rabbitmqRelease mailpitRelease ]
-                 ++ map (v: v.mysqlRelease) (builtins.attrValues mysqlVariants)
-                 ++ map (v: v.opensearchRelease) (builtins.attrValues opensearchVariants)
-               );
+            ++ pkgs.lib.optionals (!musl) toolReleases;
           frozenFiles =
             let allFiles = pkgs.lib.filesystem.listFilesRecursive ./frozen;
             in builtins.filter
