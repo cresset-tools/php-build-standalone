@@ -26,15 +26,18 @@ for the distribution wire format see `DISTRIBUTION.md`.
 - **Per-ext tarballs:** xdebug, imagick, redis, memcached, vips *(Linux only)*,
   igbinary, msgpack, apcu, pcov, spx, ev, event, uv, amqp, excimer,
   opentelemetry, zstd, lz4, lzf, snappy, parallel *(ZTS only)*,
-  ssh2 *(bundled libssh2)*, mongodb, plus every
+  ssh2 *(bundled libssh2)*, mongodb, yaml *(bundled libyaml)*,
+  uuid *(bundled libuuid)*, ds *(not 8.1/8.6)*, mailparse, brotli,
+  xhprof *(not auto-loaded)*, plus every
   shared extension PHP's configure produces (curl, gd, intl, mbstring, mysqli,
-  pdo_mysql, pdo, pgsql, pdo_pgsql, sqlite3, pdo_sqlite, bz2, zip, soap,
+  pdo_mysql, pdo, pgsql, pdo_pgsql, sqlite3, pdo_sqlite, bz2, zip, soap, ldap,
   exif, bcmath, calendar, ftp, shmop, sockets, sysv{msg,sem,shm}, gmp, xsl,
   ctype, dom, fileinfo, iconv, phar, posix, simplexml, tokenizer, xml,
   xmlreader, xmlwriter, mbstring, opcache *(.so on 8.1–8.4; static into
-  bin/php on 8.5+)*, gettext *(Linux only)*). Not every PECL extension
+  bin/php on 8.5+)*, gettext *(bundled GNU libintl on macOS)*). gd has
+  AVIF via bundled libavif + libaom. Not every PECL extension
   builds on every minor — `extensionUnavailable` in `shared/sources.nix`
-  is the list (most of them on 8.6, protobuf on 8.1).
+  is the list (most of them on 8.6, protobuf and ds on 8.1).
 - **Observability:** `excimer` (Wikimedia's low-overhead sampling
   profiler — the production-safe complement to xdebug/pcov/spx) and
   `opentelemetry` (the `zend_observer` bridge the `open-telemetry/*`

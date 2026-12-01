@@ -103,7 +103,7 @@ the toolchain is a thin wrapper around nixpkgs's `clang`. `@rpath/`-relative
 - **xdebug 3.5** as a per-ext download on PHP 8.1 through 8.5, and the
   3.6 prerelease on PHP 8.6 (the first line that supports it).
 - **PHP 8.6 ships a reduced PECL set** — xdebug, opentelemetry, ev, event,
-  uv, ssh2 and mongodb — until the others publish an 8.6-compatible release. Every
+  uv, ssh2, mongodb, xhprof, uuid, mailparse and brotli — until the others publish an 8.6-compatible release. Every
   built-in extension is available as usual.
 - **imagick 3.8.1** as a per-ext download, linked against bundled
   ImageMagick 7. Single pin covers PHP 8.1 through 8.5.
@@ -164,7 +164,26 @@ the toolchain is a thin wrapper around nixpkgs's `clang`. `@rpath/`-relative
   then lzf) over gzip. Each vendors its library, so the closures are empty;
   lzf has no PHP 8.6-compatible release yet.
   This is separate from phpredis's own `Redis::OPT_COMPRESSION`, which the
-  shipped `redis` build leaves off.
+  shipped `redis` build leaves off. **brotli 0.21.1** (vendored libbrotli)
+  ships alongside them for `brotli_compress()` and the `compress.brotli://`
+  stream wrapper.
+- **yaml 2.3.0** (bundled libyaml 0.2.7), **uuid 1.3.0** (bundled util-linux
+  libuuid 2.42.4, on macOS too), **ds 1.8.0** and **mailparse 3.2.1** as
+  per-ext downloads; all auto-load. ds stays on the 1.x API (`Ds\Vector`
+  and friends — 2.0 removed them) and is not built for PHP 8.1, which 1.8
+  does not support. Neither ds nor yaml has a PHP 8.6-compatible release
+  yet.
+- **xhprof 2.3.10** as a per-ext download, **not auto-loaded**: it hooks
+  every function call from startup, so enable it per run with
+  `-dextension=xhprof`, like pcov.
+- **gd with AVIF** (`imageavif()` / `imagecreatefromavif()`), through
+  bundled libavif 1.4.2 over libaom 3.15.3 (encode and decode).
+- **ldap** as a per-ext download, linked against bundled OpenLDAP 2.6.16
+  client libraries (TLS via the bundled OpenSSL, no SASL). libldap reads
+  `/etc/openldap/ldap.conf`; set `LDAPCONF` to point elsewhere (Debian
+  keeps it at `/etc/ldap/ldap.conf`).
+- **gettext** on every target, macOS included (bundled GNU libintl from
+  gettext 1.0 there; libc on Linux).
 
 ### What ships in the interpreter tarball (the core)
 
@@ -191,7 +210,8 @@ fetches the matching per-store-path tarballs on demand:
 | Extension(s) | Bundled C-lib closure |
 |---|---|
 | curl | libcurl, nghttp2, openssl, zlib |
-| gd | libpng, libjpeg-turbo, libwebp, freetype |
+| gd | libpng, libjpeg-turbo, libwebp, freetype, libavif, libaom |
+| ldap | openldap (libldap, liblber), openssl, zlib |
 | intl | ICU |
 | mbstring | oniguruma |
 | mysqli, pdo_mysql | — (mysqlnd is core) |
@@ -221,11 +241,17 @@ fetches the matching per-store-path tarballs on demand:
 | **parallel** *(ZTS only)* | — (pthreads come from libc) |
 | **ssh2** | libssh2, openssl, zlib |
 | **mongodb** | openssl, zlib, zstd (libmongoc / libbson / libmongocrypt are vendored) |
-| **gettext** *(Linux)* | — (glibc + musl both implement gettext in libc) |
+| **gettext** | — on Linux (glibc + musl implement gettext in libc); gettext (libintl), libiconv on macOS |
 | **zstd** | — (libzstd is vendored in the extension source) |
 | **lz4** | — (liblz4 is vendored in the extension source) |
 | **lzf** *(not on 8.6)* | — (liblzf is vendored in the extension source) |
 | **snappy** | — (snappy is vendored; C++ runtime linked statically on Linux) |
+| **brotli** | — (libbrotli is vendored in the extension source) |
+| **yaml** *(not on 8.6)* | libyaml |
+| **uuid** | libuuid |
+| **ds** *(not on 8.1 / 8.6)* | — |
+| **mailparse** | — |
+| **xhprof** *(not auto-loaded)* | — |
 
 Each per-store-path tarball lives at `store/<name>-<ver>-<hash>/` after
 extraction; PHP and the extensions reach them via per-binary RPATHs that

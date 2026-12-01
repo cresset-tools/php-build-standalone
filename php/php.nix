@@ -12,7 +12,8 @@
 #
 # `libiconv` is Darwin-only (apple-sdk strips legacy libiconv headers). On
 # Linux glibc provides iconv directly, so libiconv defaults to null and is
-# absent from the deps list.
+# absent from the deps list. `gettext` (GNU libintl) is Darwin-only for the
+# same reason: Apple's libc has no gettext family.
 #
 # `flavor` is "nts" (default) or "zts". Drives --enable-zts in configure via
 # the PBS_PHP_FLAVOR env var read by build-php.sh; the same token lands in
@@ -21,9 +22,11 @@
 # work and not wired here.
 { mkDep, pkgs, phpSpec
 , zlib, openssl, libxml2, libxslt, sqlite, oniguruma, libsodium, bzip2
-, libpng, libjpeg-turbo, libwebp, freetype
+, libpng, libjpeg-turbo, libwebp, freetype, libaom, libavif
 , nghttp2, libzip, icu, libcurl, ncurses, libedit, libpq, libgmp, libffi
+, openldap
 , libiconv ? null
+, gettext ? null
 , flavor ? "nts"
 , pbsMusl ? false   # named to avoid callPackage auto-fill from pkgs.musl
 }:
@@ -49,9 +52,10 @@ mkDep {
   src = pkgs.fetchurl { inherit (phpSpec) url sha256; };
   deps = [
     zlib openssl libxml2 libxslt sqlite oniguruma libsodium bzip2
-    libpng libjpeg-turbo libwebp freetype
+    libpng libjpeg-turbo libwebp freetype libaom libavif
     nghttp2 libzip icu libcurl ncurses libedit libpq libgmp libffi
-  ] ++ lib.optionals stdenv.isDarwin [ libiconv ];
+    openldap
+  ] ++ lib.optionals stdenv.isDarwin [ libiconv gettext ];
   extraEnv = {
     # "nts" | "zts" — build-php.sh appends --enable-zts when this is "zts".
     PBS_PHP_FLAVOR = flavor;
@@ -85,11 +89,11 @@ mkDep {
     # Linux: glibc's libintl (in libc itself), but PHP's ext/gettext
     # config.m4 only looks under /usr/include and /usr/local/include for
     # libintl.h, never consulting the sysroot. We point it at the CentOS 7
-    # sysroot's /usr explicitly. Darwin: Apple's libc ships only stub gettext
-    # symbols and no real translation lookup; until we bundle GNU gettext,
-    # the Darwin leg opts out entirely.
+    # sysroot's /usr explicitly. Darwin: Apple's libc has no gettext
+    # family, so ext/gettext builds against the bundled GNU libintl
+    # (shared/gettext.nix).
     PBS_PHP_GETTEXT_ARG = if stdenv.isDarwin
-      then "--without-gettext"
+      then "--with-gettext=shared,${gettext}"
       # musl implements the full gettext family in libc and ships libintl.h,
       # so ext/gettext builds against it like glibc (bindtextdomain resolves
       # in libc). PHP's config.m4 file-checks for libintl.h under DIR/include

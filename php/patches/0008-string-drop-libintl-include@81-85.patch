@@ -1,0 +1,23 @@
+# Drop ext/standard/string.c's <libintl.h> include on PHP 8.1–8.5.
+#
+# It is there only for LC_MESSAGES, which <locale.h> already defines on
+# every target we build (glibc, musl, macOS), and PHP 8.6 removed it
+# upstream. On macOS it is actively harmful: ext/gettext links the
+# bundled GNU libintl, whose libintl.h does `#define setlocale
+# libintl_setlocale` on Apple platforms. string.c is compiled into
+# bin/php, but libintl is only linked into the shared gettext.so, so
+# bin/php fails to link with "Undefined symbols: _libintl_setlocale".
+# HAVE_LIBINTL itself has to stay defined — it also gates ext/gettext.
+--- a/ext/standard/string.c
++++ b/ext/standard/string.c
+@@ -25,10 +25,6 @@
+ # include <langinfo.h>
+ #endif
+ 
+-#ifdef HAVE_LIBINTL
+-# include <libintl.h> /* For LC_MESSAGES */
+-#endif
+-
+ #include "scanf.h"
+ #include "zend_API.h"
+ #include "zend_execute.h"

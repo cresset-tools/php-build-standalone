@@ -40,6 +40,9 @@ set -euo pipefail
 : "${PBS_DEP_LIBPQ:?}"
 : "${PBS_DEP_LIBGMP:?}"
 : "${PBS_DEP_LIBFFI:?}"
+: "${PBS_DEP_LIBAOM:?}"
+: "${PBS_DEP_LIBAVIF:?}"
+: "${PBS_DEP_OPENLDAP:?}"
 : "${PBS_PHP_PRE_CONFIGURE:?set by php.nix}"
 : "${PBS_PHP_POST_INSTALL:?set by php.nix}"
 : "${PBS_PHP_AUDIT_EXTRA:?set by php.nix}"
@@ -139,6 +142,7 @@ source "$PBS_PHP_PRE_CONFIGURE"
   --with-jpeg="$PBS_DEP_LIBJPEG_TURBO" \
   --with-webp="$PBS_DEP_LIBWEBP" \
   --with-freetype="$PBS_DEP_FREETYPE" \
+  --with-avif \
   --enable-exif=shared \
   --enable-fileinfo=shared \
   --enable-filter \
@@ -158,13 +162,14 @@ source "$PBS_PHP_PRE_CONFIGURE"
   --enable-sysvshm=shared \
   --enable-soap=shared \
   --with-gmp="shared,$PBS_DEP_LIBGMP" \
+  --with-ldap="shared,$PBS_DEP_OPENLDAP" \
   "$PBS_PHP_ICONV_ARG" \
   "${PBS_PHP_GETTEXT_ARG//__PBS_SYSROOT__/${PBS_SYSROOT:-/dev/null}}" \
   --with-libedit="shared,$PBS_DEP_LIBEDIT" \
   --with-ffi=shared \
   --enable-opcache \
   "${zts_configure[@]}" \
-  PKG_CONFIG_PATH="$PBS_DEP_LIBZIP/lib/pkgconfig:$PBS_DEP_ICU/lib/pkgconfig:$PBS_DEP_LIBPNG/lib/pkgconfig:$PBS_DEP_LIBWEBP/lib/pkgconfig:$PBS_DEP_FREETYPE/lib/pkgconfig:$PBS_DEP_LIBJPEG_TURBO/lib/pkgconfig:$PBS_DEP_OPENSSL/lib/pkgconfig:$PBS_DEP_LIBCURL/lib/pkgconfig:$PBS_DEP_LIBXML2/lib/pkgconfig:$PBS_DEP_LIBXSLT/lib/pkgconfig:$PBS_DEP_ONIGURUMA/lib/pkgconfig:$PBS_DEP_ZLIB/lib/pkgconfig:$PBS_DEP_SQLITE/lib/pkgconfig:$PBS_DEP_LIBSODIUM/lib/pkgconfig:$PBS_DEP_BZIP2/lib/pkgconfig:$PBS_DEP_NGHTTP2/lib/pkgconfig:$PBS_DEP_LIBEDIT/lib/pkgconfig:$PBS_DEP_NCURSES/lib/pkgconfig:$PBS_DEP_LIBPQ/lib/pkgconfig:$PBS_DEP_LIBFFI/lib/pkgconfig"
+  PKG_CONFIG_PATH="$PBS_DEP_LIBZIP/lib/pkgconfig:$PBS_DEP_ICU/lib/pkgconfig:$PBS_DEP_LIBPNG/lib/pkgconfig:$PBS_DEP_LIBWEBP/lib/pkgconfig:$PBS_DEP_FREETYPE/lib/pkgconfig:$PBS_DEP_LIBJPEG_TURBO/lib/pkgconfig:$PBS_DEP_OPENSSL/lib/pkgconfig:$PBS_DEP_LIBCURL/lib/pkgconfig:$PBS_DEP_LIBXML2/lib/pkgconfig:$PBS_DEP_LIBXSLT/lib/pkgconfig:$PBS_DEP_ONIGURUMA/lib/pkgconfig:$PBS_DEP_ZLIB/lib/pkgconfig:$PBS_DEP_SQLITE/lib/pkgconfig:$PBS_DEP_LIBSODIUM/lib/pkgconfig:$PBS_DEP_BZIP2/lib/pkgconfig:$PBS_DEP_NGHTTP2/lib/pkgconfig:$PBS_DEP_LIBEDIT/lib/pkgconfig:$PBS_DEP_NCURSES/lib/pkgconfig:$PBS_DEP_LIBPQ/lib/pkgconfig:$PBS_DEP_LIBFFI/lib/pkgconfig:$PBS_DEP_LIBAVIF/lib/pkgconfig:$PBS_DEP_LIBAOM/lib/pkgconfig"
 
 # Detoxify build-defs.h BEFORE compile. configure has just substituted
 # /nix/store/<hash>-pbs-* paths into CONFIGURE_COMMAND, PHP_PREFIX,
@@ -233,7 +238,7 @@ for _fbd in ctype iconv mbstring intl curl gd fileinfo phar posix \
             tokenizer pdo dom mysqli mysqlnd sqlite3 readline ffi \
             bcmath calendar ftp exif bz2 zip shmop soap sockets \
             sysvmsg sysvsem sysvshm gmp pgsql xmlreader xmlwriter \
-            SimpleXML xsl; do
+            SimpleXML xsl ldap gettext; do
   if printf '%s\n' "$bare_modules" | grep -qE "^${_fbd}$"; then
     echo "FATAL: forbidden module '$_fbd' present in bare php -m (should be per-ext only)" >&2
     printf '%s\n' "$bare_modules" >&2
@@ -302,7 +307,7 @@ _load_test() {
 for _ext in mbstring intl curl bz2 zip gd exif bcmath calendar ftp \
             shmop sockets sysvmsg sysvsem sysvshm gmp fileinfo phar posix \
             tokenizer ctype iconv xml dom pdo pgsql sqlite3 soap \
-            ffi mysqlnd; do
+            ffi mysqlnd ldap gettext; do
   _load_test "$_ext" "$_ext"
 done
 # Dependent extensions: load required modules first.
@@ -320,10 +325,16 @@ _load_test "readline"   readline
 if [ -f "$ext_dir/opcache.so" ]; then
   _load_test "Zend OPcache" opcache
 fi
-# gettext is Linux-only; build-php.sh produces gettext.so only there.
-if [ -f "$ext_dir/gettext.so" ]; then
-  _load_test "gettext" gettext
+# gd's AVIF support is a configure-time pkg-config probe that degrades
+# to "off" silently when libavif is not found; the module still loads.
+avif=$(env "$PBS_RPATH_VAR=$PBS_DEPS/lib${PBS_DEPS_LDPATH:+:$PBS_DEPS_LDPATH}" \
+         "$PBS_DEPS/bin/php" -n -d "extension=$ext_dir/gd.so" \
+         -r 'echo function_exists("imageavif") && !empty(gd_info()["AVIF Support"]) ? "yes" : "no";' 2>&1 || true)
+if [ "$avif" != "yes" ]; then
+  echo "FATAL: gd.so built without AVIF support (got: $avif)" >&2
+  exit 1
 fi
+echo "  gd AVIF support OK"
 echo "all per-ext ad-hoc loads OK"
 
 # Sanity: a request-bearing run (script file argument) must shut down
