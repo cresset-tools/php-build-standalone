@@ -26,14 +26,15 @@
 #   - PHP minor present in baseline but removed in current (EOL'd)
 #     → freeze the last prior php-<v> AND its xdebug: the whole minor leaves
 #     the live matrix, so nothing reproduces those tags.
-#   - sources.<svc>.version forward bump (mariadb, redis, mkcert)
-#     → freeze prior <svc>-<v>.
+#   - sources.<svc>.version forward bump, for every `flat` tool in
+#     shared/published-tools.nix → freeze prior <svc>-<v>.
 #   - <ext>Versions.<series>.version forward bump (xdebug, redis-as-ext,
 #     imagick, …) → freeze prior <ext>-<v>+php*-* across every PHP minor
 #     the series was built against.
-#   - <tool>Versions.<series>.version forward bump for a TOOL_VERSION_MAPS
-#     member (mysql) → freeze prior <tool>-<v>-*, the flat service shape:
-#     these publish tool tags, not PHP-bound extension tags.
+#   - <tool>Versions.<series>.version forward bump for a `versionMaps`
+#     tool in shared/published-tools.nix (mysql, opensearch) → freeze prior
+#     <tool>-<v>-*, the flat service shape: these publish tool tags, not
+#     PHP-bound extension tags.
 #
 # Index source is `freeze-publish-entries.sh`, which reads
 # $PUBLISH_INDEX_BASE (default https://index.bougie.tools). The update
@@ -193,7 +194,20 @@ while IFS= read -r minor; do
   freeze_php_minor "$minor" "$prev_version" "$prev_version (EOL)" 1
 done < <(echo "$prev_php" | jq -r 'keys[]')
 
-# ---- Service pins (mariadb, redis, mkcert) ---------------------------------
+# ---- Published tools ---------------------------------------------------------
+# Kept identical to lint-frozen-coverage.sh. The list of tools the index
+# publishes comes from shared/published-tools.nix, which flake.nix also
+# builds its tool releases from (and asserts against), so a tool can't be
+# published without this script freezing it on a bump. It used to be a
+# hardcoded copy here that lacked erlang/rabbitmq/jdk/mailpit.
+published_tools="$(nix eval --json --impure --expr "import $PWD/shared/published-tools.nix")"
+mapfile -t FLAT_TOOLS < <(echo "$published_tools" | jq -r '.flat[]')
+mapfile -t TOOL_VERSION_MAPS < <(echo "$published_tools" | jq -r '.versionMaps[]')
+
+# Tag versions spell `+` as `_` (jdk 21.0.11+10 → jdk-21.0.11_10-…).
+tag_version() { echo "${1//+/_}"; }
+
+# ---- Flat tool pins (sources.<svc>.version) ---------------------------------
 freeze_service_bump() {
   local svc="$1"
   local curr_version prev_version
@@ -204,28 +218,30 @@ freeze_service_bump() {
     "(import $prev_file).${svc}.version or null" 2>/dev/null \
     | jq -r '. // empty')"
 
-  [[ -z "$prev_version" || -z "$curr_version" ]] && return 0
+  if [[ -z "$curr_version" ]]; then
+    echo "auto-freeze: shared/published-tools.nix lists '$svc' but sources.nix has no $svc.version" >&2
+    exit 1
+  fi
+  [[ -z "$prev_version" ]] && return 0
   [[ "$curr_version" == "$prev_version" ]] && return 0
   version_gt "$curr_version" "$prev_version" || return 0
 
   run_freeze \
-    "${svc}-${prev_version}-*" \
+    "${svc}-$(tag_version "$prev_version")-*" \
     --reason "superseded by ${curr_version}"
 }
 
-freeze_service_bump mariadb
-freeze_service_bump redis
-freeze_service_bump mkcert
+for svc in "${FLAT_TOOLS[@]}"; do
+  freeze_service_bump "$svc"
+done
 
 # ---- Tool version maps ------------------------------------------------------
-# Mirrors lint-frozen-coverage.sh's TOOL_VERSION_MAPS (keep the two in sync).
-# mysql fans sources.mysqlVersions out into independently-versioned tool
-# bundles under one sections/tool/mysql section (flake.nix `mysqlVariants`),
-# so its tags are `mysql-<ver>-<target>-default` and freeze-publish-entries.sh
-# files them into frozen/mysql.json by kind=tool. The `<ext>Versions` loop
-# below would glob `mysql-<ver>+php*-*` and match nothing.
-TOOL_VERSION_MAPS=(mysql opensearch)
-
+# A `<name>Versions` map listed under versionMaps fans out into
+# independently-versioned tool bundles (flake.nix `mysqlVariants`,
+# `opensearchVariants`) under one sections/tool/<name> section, so its tags
+# are `<name>-<ver>-<target>-default` and freeze-publish-entries.sh files
+# them into frozen/<name>.json by kind=tool. The `<ext>Versions` loop below
+# would otherwise glob `<name>-<ver>+php*-*` and match nothing.
 is_tool_version_map() {
   local name="$1"
   local t
@@ -266,7 +282,7 @@ while IFS= read -r ext_attr; do
     version_gt "$curr_version" "$prev_version" || continue
 
     if is_tool_version_map "$ext_name"; then
-      glob="${ext_name}-${prev_version}-*"
+      glob="${ext_name}-$(tag_version "$prev_version")-*"
     else
       glob="${ext_name}-${prev_version}+php*-*"
     fi

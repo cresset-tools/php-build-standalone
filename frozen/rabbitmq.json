@@ -1,0 +1,130 @@
+{
+  "entries": [
+    {
+      "frozen_at": "2026-12-01T10:53:26Z",
+      "kind": "tool",
+      "manifest": {
+        "binaries": [
+          "rabbitmq-server",
+          "rabbitmqctl",
+          "rabbitmq-plugins",
+          "rabbitmq-diagnostics",
+          "rabbitmq-queues",
+          "rabbitmq-streams",
+          "rabbitmq-upgrade"
+        ],
+        "blob": {
+          "sha256": "5ff4de123a8084c538e6abbadf283f3fb1da983dc38070c1ec48d62087fae463",
+          "size": 23949980,
+          "url": "{BLOB_BASE}/blobs/5f/5ff4de123a8084c538e6abbadf283f3fb1da983dc38070c1ec48d62087fae463"
+        },
+        "build_info": {
+          "nixpkgs_rev": "549bd84d6279f9852cae6225e372cc67fb91a4c1",
+          "output_tree_sha256": "0889c6fea8188588ceb0f4e3a4a0b49bf2f4a72911accacb95a53d6e5883adfd"
+        },
+        "bundled_libraries": {
+          "rabbitmq": "4.2.6"
+        },
+        "closure": [],
+        "flavor": "default",
+        "kind": "tool",
+        "libc": {
+          "family": "darwin",
+          "min": "11.0"
+        },
+        "name": "rabbitmq",
+        "requires_tools": [
+          {
+            "link_into": "erlang",
+            "manifest_url": "https://index.bougie.tools/versions/r44575407992/targets/aarch64-apple-darwin/manifests/tool/erlang/27.3.4.11/erlang-27.3.4.11-aarch64-apple-darwin-default.json",
+            "name": "erlang",
+            "tag": "erlang-27.3.4.11-aarch64-apple-darwin-default",
+            "version": "27.3.4.11"
+          }
+        ],
+        "schema": 1,
+        "tag": "rabbitmq-4.2.6-aarch64-apple-darwin-default",
+        "target": "aarch64-apple-darwin",
+        "version": "4.2.6"
+      },
+      "name": "rabbitmq",
+      "reason": "superseded by 4.2.9 / 27.3.4.20; restored from snapshot r44575407992 after r46284460969 dropped it",
+      "section_entry": {
+        "flavor": "default",
+        "manifest": {
+          "path": "/versions/r44575407992/targets/aarch64-apple-darwin/manifests/tool/rabbitmq/4.2.6/rabbitmq-4.2.6-aarch64-apple-darwin-default.json",
+          "sha256": "185e51c940ff794b04eebcb5f46b8dd823cd4957026cfedeec561b12ea9dc0f1"
+        },
+        "tag": "rabbitmq-4.2.6-aarch64-apple-darwin-default",
+        "version": "4.2.6",
+        "yanked": false
+      },
+      "tag": "rabbitmq-4.2.6-aarch64-apple-darwin-default",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "frozen_at": "2026-12-01T10:53:26Z",
+      "kind": "tool",
+      "manifest": {
+        "binaries": [
+          "rabbitmq-server",
+          "rabbitmqctl",
+          "rabbitmq-plugins",
+          "rabbitmq-diagnostics",
+          "rabbitmq-queues",
+          "rabbitmq-streams",
+          "rabbitmq-upgrade"
+        ],
+        "blob": {
+          "sha256": "5ff4de123a8084c538e6abbadf283f3fb1da983dc38070c1ec48d62087fae463",
+          "size": 23949980,
+          "url": "{BLOB_BASE}/blobs/5f/5ff4de123a8084c538e6abbadf283f3fb1da983dc38070c1ec48d62087fae463"
+        },
+        "build_info": {
+          "nixpkgs_rev": "549bd84d6279f9852cae6225e372cc67fb91a4c1",
+          "output_tree_sha256": "0889c6fea8188588ceb0f4e3a4a0b49bf2f4a72911accacb95a53d6e5883adfd"
+        },
+        "bundled_libraries": {
+          "rabbitmq": "4.2.6"
+        },
+        "closure": [],
+        "flavor": "default",
+        "kind": "tool",
+        "libc": {
+          "family": "gnu",
+          "min": "2.2.5"
+        },
+        "name": "rabbitmq",
+        "requires_tools": [
+          {
+            "link_into": "erlang",
+            "manifest_url": "https://index.bougie.tools/versions/r44575407992/targets/x86_64-unknown-linux-gnu/manifests/tool/erlang/27.3.4.11/erlang-27.3.4.11-x86_64-unknown-linux-gnu-default.json",
+            "name": "erlang",
+            "tag": "erlang-27.3.4.11-x86_64-unknown-linux-gnu-default",
+            "version": "27.3.4.11"
+          }
+        ],
+        "schema": 1,
+        "tag": "rabbitmq-4.2.6-x86_64-unknown-linux-gnu-default",
+        "target": "x86_64-unknown-linux-gnu",
+        "version": "4.2.6"
+      },
+      "name": "rabbitmq",
+      "reason": "superseded by 4.2.9 / 27.3.4.20; restored from snapshot r44575407992 after r46284460969 dropped it",
+      "section_entry": {
+        "flavor": "default",
+        "manifest": {
+          "path": "/versions/r44575407992/targets/x86_64-unknown-linux-gnu/manifests/tool/rabbitmq/4.2.6/rabbitmq-4.2.6-x86_64-unknown-linux-gnu-default.json",
+          "sha256": "9ec55eb784a750326d71dc195a8a352357629bea47de1d86375f058db08db837"
+        },
+        "tag": "rabbitmq-4.2.6-x86_64-unknown-linux-gnu-default",
+        "version": "4.2.6",
+        "yanked": false
+      },
+      "tag": "rabbitmq-4.2.6-x86_64-unknown-linux-gnu-default",
+      "target": "x86_64-unknown-linux-gnu"
+    }
+  ],
+  "name": "rabbitmq",
+  "schema": 1
+}
