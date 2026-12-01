@@ -1,0 +1,570 @@
+{
+  "entries": [
+    {
+      "frozen_at": "2026-11-30T18:19:14Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "f46cfd6b2fdf3c6a795efa5822fd3578ade029970f8a8f84a5abfa83982fafbf",
+          "size": 69326,
+          "url": "{BLOB_BASE}/blobs/f4/f46cfd6b2fdf3c6a795efa5822fd3578ade029970f8a8f84a5abfa83982fafbf"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-non-zts-20261112/lz4.so",
+          "sha256": "3962fea37941d43a3ac9703ed17f285a671441d5d287f0b8995d6cb61ac1078b"
+        },
+        "flavor": "nts",
+        "kind": "extension",
+        "libc": {
+          "family": "darwin",
+          "min": "11.0"
+        },
+        "name": "lz4",
+        "schema": 1,
+        "tag": "lz4-0.8.0+php86-aarch64-apple-darwin-nts",
+        "target": "aarch64-apple-darwin",
+        "version": "0.8.0"
+      },
+      "name": "lz4",
+      "reason": "superseded by 0.8.2",
+      "section_entry": {
+        "flavor": "nts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/aarch64-apple-darwin/manifests/ext/lz4/0.8.0/lz4-0.8.0+php86-aarch64-apple-darwin-nts.json",
+          "sha256": "ccb1dee4908a8bb6fa82ec9420c4a8fdfeade5a1413e8a0196e745375e6b9bd1"
+        },
+        "php_minor": "8.6",
+        "tag": "lz4-0.8.0+php86-aarch64-apple-darwin-nts",
+        "version": "0.8.0",
+        "yanked": false
+      },
+      "tag": "lz4-0.8.0+php86-aarch64-apple-darwin-nts",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "frozen_at": "2026-11-30T18:19:14Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "c2d203aaaceb628df3fd13d94ceac2d57b66ee452cf57c5942b7456e4525cd88",
+          "size": 69321,
+          "url": "{BLOB_BASE}/blobs/c2/c2d203aaaceb628df3fd13d94ceac2d57b66ee452cf57c5942b7456e4525cd88"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-zts-20261112/lz4.so",
+          "sha256": "9ef849093b2ae665d5649fd483e14d8dc70d7087e079ef3ab5b780ebf8c7fe2e"
+        },
+        "flavor": "zts",
+        "kind": "extension",
+        "libc": {
+          "family": "darwin",
+          "min": "11.0"
+        },
+        "name": "lz4",
+        "schema": 1,
+        "tag": "lz4-0.8.0+php86-aarch64-apple-darwin-zts",
+        "target": "aarch64-apple-darwin",
+        "version": "0.8.0"
+      },
+      "name": "lz4",
+      "reason": "superseded by 0.8.2",
+      "section_entry": {
+        "flavor": "zts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/aarch64-apple-darwin/manifests/ext/lz4/0.8.0/lz4-0.8.0+php86-aarch64-apple-darwin-zts.json",
+          "sha256": "4175c0a748cc314ea0b36cbe054a8ef6ced8fdc8cbb5e1dbf7e78e929cda9c8a"
+        },
+        "php_minor": "8.6",
+        "tag": "lz4-0.8.0+php86-aarch64-apple-darwin-zts",
+        "version": "0.8.0",
+        "yanked": false
+      },
+      "tag": "lz4-0.8.0+php86-aarch64-apple-darwin-zts",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "frozen_at": "2026-11-30T18:19:14Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "b6fa55df5252bc259243b3a587ba29eb22e9636e3e6ef3ca8d631fcd8c393dcd",
+          "size": 80939,
+          "url": "{BLOB_BASE}/blobs/b6/b6fa55df5252bc259243b3a587ba29eb22e9636e3e6ef3ca8d631fcd8c393dcd"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-non-zts-20261112/lz4.so",
+          "sha256": "64667a25ae1fb4f73b8b38bcf56f320735cf97d397251acbc9bc6dd9d48fe656"
+        },
+        "flavor": "nts",
+        "kind": "extension",
+        "libc": {
+          "family": "gnu",
+          "min": "2.17"
+        },
+        "name": "lz4",
+        "schema": 1,
+        "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-gnu-nts",
+        "target": "x86_64-unknown-linux-gnu",
+        "version": "0.8.0"
+      },
+      "name": "lz4",
+      "reason": "superseded by 0.8.2",
+      "section_entry": {
+        "flavor": "nts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/x86_64-unknown-linux-gnu/manifests/ext/lz4/0.8.0/lz4-0.8.0+php86-x86_64-unknown-linux-gnu-nts.json",
+          "sha256": "4a35076ef21e550e0c2eca25c57b83bdb85a69f3eeeb0521f41aa00fd4338f4a"
+        },
+        "php_minor": "8.6",
+        "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-gnu-nts",
+        "version": "0.8.0",
+        "yanked": false
+      },
+      "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-gnu-nts",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "frozen_at": "2026-11-30T18:19:14Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "f48c5f59a44f621114e310cc1298ebd0052b79b094117a65b2e8c25f0709b052",
+          "size": 80927,
+          "url": "{BLOB_BASE}/blobs/f4/f48c5f59a44f621114e310cc1298ebd0052b79b094117a65b2e8c25f0709b052"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-zts-20261112/lz4.so",
+          "sha256": "9887de508fa8a0d5eded573ffaf2f9e0011e073428a7e0639d1812ddb5c38c79"
+        },
+        "flavor": "zts",
+        "kind": "extension",
+        "libc": {
+          "family": "gnu",
+          "min": "2.17"
+        },
+        "name": "lz4",
+        "schema": 1,
+        "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-gnu-zts",
+        "target": "x86_64-unknown-linux-gnu",
+        "version": "0.8.0"
+      },
+      "name": "lz4",
+      "reason": "superseded by 0.8.2",
+      "section_entry": {
+        "flavor": "zts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/x86_64-unknown-linux-gnu/manifests/ext/lz4/0.8.0/lz4-0.8.0+php86-x86_64-unknown-linux-gnu-zts.json",
+          "sha256": "3a1546230ca475224ff2a35fce8b90180ba77a677f090132fcc7d18589f45910"
+        },
+        "php_minor": "8.6",
+        "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-gnu-zts",
+        "version": "0.8.0",
+        "yanked": false
+      },
+      "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-gnu-zts",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "frozen_at": "2026-11-30T18:19:14Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "1b2b0e09c296c0e8af8e04944ce3a02917513d2ac76041b250fbc52d7f753f4a",
+          "size": 80897,
+          "url": "{BLOB_BASE}/blobs/1b/1b2b0e09c296c0e8af8e04944ce3a02917513d2ac76041b250fbc52d7f753f4a"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-non-zts-20261112/lz4.so",
+          "sha256": "0c044ee735cdbcf3ecc68306c88e651954bd8c6bba6d4b5df60aa7faec388177"
+        },
+        "flavor": "nts",
+        "kind": "extension",
+        "libc": {
+          "family": "musl",
+          "min": "1.2.5"
+        },
+        "name": "lz4",
+        "schema": 1,
+        "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-musl-nts",
+        "target": "x86_64-unknown-linux-musl",
+        "version": "0.8.0"
+      },
+      "name": "lz4",
+      "reason": "superseded by 0.8.2",
+      "section_entry": {
+        "flavor": "nts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/x86_64-unknown-linux-musl/manifests/ext/lz4/0.8.0/lz4-0.8.0+php86-x86_64-unknown-linux-musl-nts.json",
+          "sha256": "b66dfda7517d8135b597c70231daf0d1204e852dd59e4caefd80e2c81c48a912"
+        },
+        "php_minor": "8.6",
+        "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-musl-nts",
+        "version": "0.8.0",
+        "yanked": false
+      },
+      "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-musl-nts",
+      "target": "x86_64-unknown-linux-musl"
+    },
+    {
+      "frozen_at": "2026-11-30T18:19:14Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "aa6c094d2d360b7f8e3657b90e0a39023c856972b9eb0e6c8a479d9b8898014c",
+          "size": 80892,
+          "url": "{BLOB_BASE}/blobs/aa/aa6c094d2d360b7f8e3657b90e0a39023c856972b9eb0e6c8a479d9b8898014c"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-zts-20261112/lz4.so",
+          "sha256": "08bb70646d3c7f12d4d7f14b4d3d56632f231b6b916d31206bed836043359187"
+        },
+        "flavor": "zts",
+        "kind": "extension",
+        "libc": {
+          "family": "musl",
+          "min": "1.2.5"
+        },
+        "name": "lz4",
+        "schema": 1,
+        "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-musl-zts",
+        "target": "x86_64-unknown-linux-musl",
+        "version": "0.8.0"
+      },
+      "name": "lz4",
+      "reason": "superseded by 0.8.2",
+      "section_entry": {
+        "flavor": "zts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/x86_64-unknown-linux-musl/manifests/ext/lz4/0.8.0/lz4-0.8.0+php86-x86_64-unknown-linux-musl-zts.json",
+          "sha256": "77fbc3537d2d1652fc28518335e6cd9f5aaf66242486eb43b91534328ccd7113"
+        },
+        "php_minor": "8.6",
+        "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-musl-zts",
+        "version": "0.8.0",
+        "yanked": false
+      },
+      "tag": "lz4-0.8.0+php86-x86_64-unknown-linux-musl-zts",
+      "target": "x86_64-unknown-linux-musl"
+    },
+    {
+      "frozen_at": "2026-11-30T18:21:48Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "9a29f6c8d968baf26d530f3ba35957753c1967fb21ce54fa9acb7f72cacd19fe",
+          "size": 174964,
+          "url": "{BLOB_BASE}/blobs/9a/9a29f6c8d968baf26d530f3ba35957753c1967fb21ce54fa9acb7f72cacd19fe"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-non-zts-20261112/zstd.so",
+          "sha256": "1357f2b556e6c77fe546f359559acabb47cfae8d788985a6ee3c8aa78b7728ba"
+        },
+        "flavor": "nts",
+        "kind": "extension",
+        "libc": {
+          "family": "darwin",
+          "min": "11.0"
+        },
+        "name": "zstd",
+        "schema": 1,
+        "tag": "zstd-0.18.0+php86-aarch64-apple-darwin-nts",
+        "target": "aarch64-apple-darwin",
+        "version": "0.18.0"
+      },
+      "name": "zstd",
+      "reason": "superseded by 0.19.1",
+      "section_entry": {
+        "flavor": "nts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/aarch64-apple-darwin/manifests/ext/zstd/0.18.0/zstd-0.18.0+php86-aarch64-apple-darwin-nts.json",
+          "sha256": "db725a8e4637b4d43c1b3c7afeeedb9770588d2766086b3a7eae249811aa97da"
+        },
+        "php_minor": "8.6",
+        "tag": "zstd-0.18.0+php86-aarch64-apple-darwin-nts",
+        "version": "0.18.0",
+        "yanked": false
+      },
+      "tag": "zstd-0.18.0+php86-aarch64-apple-darwin-nts",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "frozen_at": "2026-11-30T18:21:48Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "f30456e76428e11026792ebda0df49c61bb980406386e0df3dc1179357282c47",
+          "size": 175415,
+          "url": "{BLOB_BASE}/blobs/f3/f30456e76428e11026792ebda0df49c61bb980406386e0df3dc1179357282c47"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-zts-20261112/zstd.so",
+          "sha256": "49c6dbd6f6ecbd4eaa58e0c06a59c6c769f0d00f9df997cb6167a15056952a28"
+        },
+        "flavor": "zts",
+        "kind": "extension",
+        "libc": {
+          "family": "darwin",
+          "min": "11.0"
+        },
+        "name": "zstd",
+        "schema": 1,
+        "tag": "zstd-0.18.0+php86-aarch64-apple-darwin-zts",
+        "target": "aarch64-apple-darwin",
+        "version": "0.18.0"
+      },
+      "name": "zstd",
+      "reason": "superseded by 0.19.1",
+      "section_entry": {
+        "flavor": "zts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/aarch64-apple-darwin/manifests/ext/zstd/0.18.0/zstd-0.18.0+php86-aarch64-apple-darwin-zts.json",
+          "sha256": "54e8efb3716464db3d581655a44d9f914ec9b0671fb0389a2f538d6d39779712"
+        },
+        "php_minor": "8.6",
+        "tag": "zstd-0.18.0+php86-aarch64-apple-darwin-zts",
+        "version": "0.18.0",
+        "yanked": false
+      },
+      "tag": "zstd-0.18.0+php86-aarch64-apple-darwin-zts",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "frozen_at": "2026-11-30T18:21:48Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "adc7ffa2f5dc7306235a23da1555c46abe4ebf363003a80b2e148649722df931",
+          "size": 241578,
+          "url": "{BLOB_BASE}/blobs/ad/adc7ffa2f5dc7306235a23da1555c46abe4ebf363003a80b2e148649722df931"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-non-zts-20261112/zstd.so",
+          "sha256": "a8fde997d7c8ae4ac282a780cea74e05b856735f0db90ba8b796060d1f5f4168"
+        },
+        "flavor": "nts",
+        "kind": "extension",
+        "libc": {
+          "family": "gnu",
+          "min": "2.17"
+        },
+        "name": "zstd",
+        "schema": 1,
+        "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-gnu-nts",
+        "target": "x86_64-unknown-linux-gnu",
+        "version": "0.18.0"
+      },
+      "name": "zstd",
+      "reason": "superseded by 0.19.1",
+      "section_entry": {
+        "flavor": "nts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/x86_64-unknown-linux-gnu/manifests/ext/zstd/0.18.0/zstd-0.18.0+php86-x86_64-unknown-linux-gnu-nts.json",
+          "sha256": "520fa66f324c88d04e20468f5fc1a5ed9f460a46bdaf0f27d1b660db6faee439"
+        },
+        "php_minor": "8.6",
+        "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-gnu-nts",
+        "version": "0.18.0",
+        "yanked": false
+      },
+      "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-gnu-nts",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "frozen_at": "2026-11-30T18:21:48Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "7001ae12a32909f01dc67d71e57e1f26eb85ab9ecb3819356bf0546e0d1902b2",
+          "size": 241896,
+          "url": "{BLOB_BASE}/blobs/70/7001ae12a32909f01dc67d71e57e1f26eb85ab9ecb3819356bf0546e0d1902b2"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-zts-20261112/zstd.so",
+          "sha256": "3ec27b1280e808d24030cfd651ef75e4a9900afa5b661c91c76c125f800da398"
+        },
+        "flavor": "zts",
+        "kind": "extension",
+        "libc": {
+          "family": "gnu",
+          "min": "2.17"
+        },
+        "name": "zstd",
+        "schema": 1,
+        "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-gnu-zts",
+        "target": "x86_64-unknown-linux-gnu",
+        "version": "0.18.0"
+      },
+      "name": "zstd",
+      "reason": "superseded by 0.19.1",
+      "section_entry": {
+        "flavor": "zts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/x86_64-unknown-linux-gnu/manifests/ext/zstd/0.18.0/zstd-0.18.0+php86-x86_64-unknown-linux-gnu-zts.json",
+          "sha256": "040cfcc0ea177e4f47173b5e220171f8b2832841180587974bb1bd4d47cb7b96"
+        },
+        "php_minor": "8.6",
+        "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-gnu-zts",
+        "version": "0.18.0",
+        "yanked": false
+      },
+      "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-gnu-zts",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "frozen_at": "2026-11-30T18:21:48Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "5583242eb2f8890ce71f47d4ceae2409c6f50e1449fa109ad4ea3d4a08363c51",
+          "size": 241085,
+          "url": "{BLOB_BASE}/blobs/55/5583242eb2f8890ce71f47d4ceae2409c6f50e1449fa109ad4ea3d4a08363c51"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-non-zts-20261112/zstd.so",
+          "sha256": "ef5e77461950c6311fe184c3ad67b6e7c5760922506f93480d0dfb7d7abbd8e8"
+        },
+        "flavor": "nts",
+        "kind": "extension",
+        "libc": {
+          "family": "musl",
+          "min": "1.2.5"
+        },
+        "name": "zstd",
+        "schema": 1,
+        "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-musl-nts",
+        "target": "x86_64-unknown-linux-musl",
+        "version": "0.18.0"
+      },
+      "name": "zstd",
+      "reason": "superseded by 0.19.1",
+      "section_entry": {
+        "flavor": "nts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/x86_64-unknown-linux-musl/manifests/ext/zstd/0.18.0/zstd-0.18.0+php86-x86_64-unknown-linux-musl-nts.json",
+          "sha256": "b3cf39ef4020ec579aaff7b2b09b56aefc38dbad86c2513aaba8267e311d584a"
+        },
+        "php_minor": "8.6",
+        "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-musl-nts",
+        "version": "0.18.0",
+        "yanked": false
+      },
+      "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-musl-nts",
+      "target": "x86_64-unknown-linux-musl"
+    },
+    {
+      "frozen_at": "2026-11-30T18:21:48Z",
+      "kind": "extension",
+      "manifest": {
+        "abi": {
+          "php": "8.6",
+          "zend_extension_api_no": "420261112",
+          "zend_module_api_no": "20261112"
+        },
+        "blob": {
+          "sha256": "6842c3c8f754e9818c5bce65d4d49c36683db9ad097d1664146f5a261b14ea12",
+          "size": 241825,
+          "url": "{BLOB_BASE}/blobs/68/6842c3c8f754e9818c5bce65d4d49c36683db9ad097d1664146f5a261b14ea12"
+        },
+        "closure": [],
+        "extension": {
+          "path": "lib/extensions/no-debug-zts-20261112/zstd.so",
+          "sha256": "864c92a8601d5f760322260009f3daf6328bf4247dbb1a1b2a8a4b20d22df94d"
+        },
+        "flavor": "zts",
+        "kind": "extension",
+        "libc": {
+          "family": "musl",
+          "min": "1.2.5"
+        },
+        "name": "zstd",
+        "schema": 1,
+        "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-musl-zts",
+        "target": "x86_64-unknown-linux-musl",
+        "version": "0.18.0"
+      },
+      "name": "zstd",
+      "reason": "superseded by 0.19.1",
+      "section_entry": {
+        "flavor": "zts",
+        "manifest": {
+          "path": "/versions/r46284460969/targets/x86_64-unknown-linux-musl/manifests/ext/zstd/0.18.0/zstd-0.18.0+php86-x86_64-unknown-linux-musl-zts.json",
+          "sha256": "60c77a295c4398c5dfdec3115f1ace0a2a7b5747a5da571c8aa6de98a03e8444"
+        },
+        "php_minor": "8.6",
+        "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-musl-zts",
+        "version": "0.18.0",
+        "yanked": false
+      },
+      "tag": "zstd-0.18.0+php86-x86_64-unknown-linux-musl-zts",
+      "target": "x86_64-unknown-linux-musl"
+    }
+  ],
+  "minor": "8.6",
+  "schema": 1
+}
