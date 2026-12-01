@@ -324,13 +324,15 @@ fi
 #      cache and session backend) probes with function_exists(); lzf
 #      decompresses with lzf_decompress, not *_uncompress. Each gate skips
 #      with a NOTICE when its .so isn't present; set ZSTD_SO / LZ4_SO /
-#      LZF_SO / SNAPPY_SO for an explicit path.
+#      LZF_SO / SNAPPY_SO / BROTLI_SO for an explicit path. brotli
+#      also vendors its library (libbrotli, C).
 emit "compression extensions"
 
 for _c in zstd:zstd_compress:zstd_uncompress \
           lz4:lz4_compress:lz4_uncompress \
           lzf:lzf_compress:lzf_decompress \
-          snappy:snappy_compress:snappy_uncompress; do
+          snappy:snappy_compress:snappy_uncompress \
+          brotli:brotli_compress:brotli_uncompress; do
     _name=${_c%%:*}
     _fns=${_c#*:}
     _comp=${_fns%%:*}
@@ -383,6 +385,74 @@ if [ -f "$_mongodb_so" ]; then
     [ "$out" = "mongodb=ok" ] || die "mongodb BSON round-trip failed: $out"
 else
     emit "NOTICE: mongodb.so not found at $_mongodb_so — skipping mongodb gate"
+fi
+
+# 4j. yaml / uuid / ds / mailparse / xhprof: each must dlopen and do one
+#     real operation, which for yaml and uuid exercises the bundled libyaml
+#     and libuuid through the RPATH chain. Each skips with a NOTICE when its
+#     .so isn't present; set YAML_SO / UUID_SO / DS_SO / MAILPARSE_SO /
+#     XHPROF_SO for an explicit path.
+emit "yaml / uuid / ds / mailparse / xhprof extensions"
+for _name in yaml uuid ds mailparse xhprof; do
+    _var="$(printf '%s' "$_name" | tr '[:lower:]' '[:upper:]')_SO"
+    eval "_so=\${$_var:-}"
+    [ -n "$_so" ] || _so="$ext_dir/$_name.so"
+    if [ ! -f "$_so" ]; then
+        emit "NOTICE: $_name.so not found at $_so — skipping $_name gate"
+        continue
+    fi
+    case "$_name" in
+        yaml)      _code='echo yaml_parse(yaml_emit(["a" => [1, 2]])) === ["a" => [1, 2]] ? "ok" : "broken";' ;;
+        uuid)      _code='$u = uuid_create(UUID_TYPE_RANDOM); echo uuid_is_valid($u) && uuid_type($u) === UUID_TYPE_RANDOM ? "ok" : "broken";' ;;
+        ds)        _code='$v = new Ds\Vector([3, 1, 2]); $v->sort(); echo $v->toArray() === [1, 2, 3] ? "ok" : "broken";' ;;
+        mailparse) _code='$m = mailparse_msg_create(); mailparse_msg_parse($m, "Subject: hi\r\nContent-Type: text/plain\r\n\r\nbody\r\n"); $d = mailparse_msg_get_part_data($m); echo ($d["headers"]["subject"] ?? null) === "hi" ? "ok" : "broken";' ;;
+        xhprof)    _code='xhprof_enable(); strlen("x"); $p = xhprof_disable(); echo is_array($p) && $p !== [] ? "ok" : "broken";' ;;
+    esac
+    out=$("$PHP" -n -dextension="$_so" -r "$_code") || die "$_name load failed"
+    printf '%s=%s\n' "$_name" "$out"
+    [ "$out" = "ok" ] || die "$_name check failed: $out"
+done
+
+# 4k. Built-in extensions with newly bundled libraries: gd's AVIF codec
+#     (libavif + libaom), ldap (OpenLDAP client libs, TLS via the bundled
+#     openssl) and gettext (libc on Linux, bundled GNU libintl on macOS).
+#     AVIF is a full encode/decode round trip: a gd.so whose libavif lost
+#     its codec still reports "AVIF Support" but fails to encode. ldap
+#     needs no server: ldap_connect() only parses the URI, and
+#     LDAP_OPT_X_TLS_PACKAGE answers only when libldap has TLS compiled in.
+emit "gd AVIF / ldap / gettext"
+if [ -f "$ext_dir/gd.so" ]; then
+    out=$("$PHP" -n -dextension="$ext_dir/gd.so" -r '
+              $im = imagecreatetruecolor(16, 16);
+              imagefill($im, 0, 0, imagecolorallocate($im, 200, 30, 30));
+              ob_start(); imageavif($im, null, 60, 10); $avif = ob_get_clean();
+              $back = $avif === "" ? false : imagecreatefromstring($avif);
+              echo $back && imagesx($back) === 16 ? "ok" : "broken";') \
+        || die "gd AVIF check failed to run"
+    printf 'gd-avif=%s\n' "$out"
+    [ "$out" = "ok" ] || die "gd AVIF round-trip failed: $out"
+else
+    emit "NOTICE: gd.so not found — skipping AVIF gate"
+fi
+if [ -f "$ext_dir/ldap.so" ]; then
+    out=$("$PHP" -n -dextension="$ext_dir/ldap.so" -r '
+              $c = ldap_connect("ldaps://ldap.invalid:636");
+              echo $c !== false && ldap_get_option($c, LDAP_OPT_X_TLS_PACKAGE, $pkg) && $pkg === "OpenSSL" ? "ok" : "broken";') \
+        || die "ldap load failed"
+    printf 'ldap=%s\n' "$out"
+    [ "$out" = "ok" ] || die "ldap check failed: $out"
+else
+    emit "NOTICE: ldap.so not found — skipping ldap gate"
+fi
+if [ -f "$ext_dir/gettext.so" ]; then
+    out=$("$PHP" -n -dextension="$ext_dir/gettext.so" -r '
+              textdomain("smoke");
+              echo textdomain(null) === "smoke" && _("untranslated") === "untranslated" ? "ok" : "broken";') \
+        || die "gettext load failed"
+    printf 'gettext=%s\n' "$out"
+    [ "$out" = "ok" ] || die "gettext check failed: $out"
+else
+    emit "NOTICE: gettext.so not found — skipping gettext gate"
 fi
 
 # 4g. conf.d load order: opentelemetry must come last.

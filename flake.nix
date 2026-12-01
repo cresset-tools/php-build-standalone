@@ -106,7 +106,8 @@
           # libheif) sit alongside the existing image libs and are only
           # actually consumed by the imagick PECL extension — but they
           # ship in the interpreter tarball alongside everything else.
-          # libiconv is Darwin-only (apple-sdk strips legacy headers).
+          # libiconv and gettext are Darwin-only (apple-sdk strips legacy
+          # headers; Apple's libc has no libintl).
           deps = rec {
             zlib          = pkgs.callPackage ./shared/zlib.nix          { inherit mkDep; };
             openssl       = pkgs.callPackage ./shared/openssl.nix       { inherit mkDep zlib; };
@@ -132,6 +133,15 @@
             openjpeg      = pkgs.callPackage ./shared/openjpeg.nix      { inherit mkDep zlib libpng libtiff lcms2; };
             libde265      = pkgs.callPackage ./shared/libde265.nix      { inherit mkDep; };
             libheif       = pkgs.callPackage ./shared/libheif.nix       { inherit mkDep libde265 libjpeg-turbo libpng; };
+            # AVIF for ext/gd: libavif over libaom (encode + decode).
+            libaom        = pkgs.callPackage ./shared/libaom.nix        { inherit mkDep; };
+            libavif       = pkgs.callPackage ./shared/libavif.nix       { inherit mkDep libaom; };
+            # OpenLDAP client libraries, behind ext/ldap.
+            openldap      = pkgs.callPackage ./shared/openldap.nix      { inherit mkDep openssl; };
+            # Backs the `yaml` PECL extension.
+            libyaml       = pkgs.callPackage ./shared/libyaml.nix       { inherit mkDep; };
+            # util-linux's libuuid, behind the `uuid` PECL extension.
+            libuuid       = pkgs.callPackage ./shared/libuuid.nix       { inherit mkDep; };
             imagemagick   = pkgs.callPackage ./shared/imagemagick.nix   {
               inherit mkDep zlib bzip2 libpng libjpeg-turbo libwebp freetype libxml2
                       libtiff lcms2 openjpeg libheif libde265;
@@ -165,9 +175,14 @@
             # the system libcrypt.dylib. Built only when a downstream
             # component (mariadb today) actually links it.
             libxcrypt = pkgs.callPackage ./shared/libxcrypt.nix { inherit mkDep; };
-          } // pkgs.lib.optionalAttrs darwin {
-            libiconv = pkgs.callPackage ./shared/libiconv.nix { inherit mkDep; };
-          } // (
+          } // pkgs.lib.optionalAttrs darwin (
+            # GNU libintl (gettext) for ext/gettext: Apple's libc has no
+            # gettext family, unlike glibc and musl.
+            let libiconv = pkgs.callPackage ./shared/libiconv.nix { inherit mkDep; }; in {
+              inherit libiconv;
+              gettext = pkgs.callPackage ./shared/gettext.nix { inherit mkDep libiconv; };
+            }
+          ) // (
             # vips stack. Wrapped in its own `let` because these attrs
             # need forward references between each other (glib uses
             # libffi / pcre2; libvips uses glib + expat) and the `rec`
@@ -272,6 +287,12 @@
               parallelSpec = pickFor phpKey "parallel";
               ssh2Spec     = pickFor phpKey "ssh2";
               mongodbSpec  = pickFor phpKey "mongodb";
+              yamlSpec     = pickFor phpKey "yaml";
+              xhprofSpec   = pickFor phpKey "xhprof";
+              dsSpec       = pickFor phpKey "ds";
+              uuidSpec     = pickFor phpKey "uuid";
+              mailparseSpec = pickFor phpKey "mailparse";
+              brotliSpec   = pickFor phpKey "brotli";
 
               # PECL extensions with no release that builds against this
               # PHP minor, plus the thread-safe-only ones on a non-zts
@@ -284,9 +305,10 @@
                 pbsMusl = musl;
                 inherit (deps)
                   zlib openssl libxml2 libxslt sqlite oniguruma libsodium bzip2
-                  libpng libjpeg-turbo libwebp freetype
-                  nghttp2 libzip icu libcurl ncurses libedit libpq libgmp libffi;
-              } // pkgs.lib.optionalAttrs darwin { inherit (deps) libiconv; });
+                  libpng libjpeg-turbo libwebp freetype libaom libavif
+                  nghttp2 libzip icu libcurl ncurses libedit libpq libgmp libffi
+                  openldap;
+              } // pkgs.lib.optionalAttrs darwin { inherit (deps) libiconv gettext; });
 
               xdebug = pkgs.callPackage ./php/xdebug.nix {
                 inherit mkDep php xdebugSpec;
@@ -377,6 +399,28 @@
                 inherit mkDep php mongodbSpec;
                 inherit (deps) openssl zlib zstd;
               };
+              yaml = pkgs.callPackage ./php/yaml.nix {
+                inherit mkDep php yamlSpec;
+                inherit (deps) libyaml;
+              };
+              uuid = pkgs.callPackage ./php/uuid.nix {
+                inherit mkDep php uuidSpec;
+                inherit (deps) libuuid;
+              };
+              # No bundled C-lib: brotli vendors libbrotli; xhprof, ds and
+              # mailparse need nothing beyond PHP.
+              xhprof = pkgs.callPackage ./php/xhprof.nix {
+                inherit mkDep php xhprofSpec;
+              };
+              ds = pkgs.callPackage ./php/ds.nix {
+                inherit mkDep php dsSpec;
+              };
+              mailparse = pkgs.callPackage ./php/mailparse.nix {
+                inherit mkDep php mailparseSpec;
+              };
+              brotli = pkgs.callPackage ./php/brotli.nix {
+                inherit mkDep php brotliSpec;
+              };
               tree = pkgs.callPackage ./shared/tree.nix {
                 bundledDeps = sharedDeps;
                 # tree still carries every .so — PECL extensions and PHP's
@@ -416,6 +460,12 @@
                     { name = "parallel";      drv = parallel; }
                     { name = "ssh2";          drv = ssh2; }
                     { name = "mongodb";       drv = mongodb; }
+                    { name = "yaml";          drv = yaml; }
+                    { name = "xhprof";        drv = xhprof; }
+                    { name = "ds";            drv = ds; }
+                    { name = "uuid";          drv = uuid; }
+                    { name = "mailparse";     drv = mailparse; }
+                    { name = "brotli";        drv = brotli; }
                   ]);
                 inherit toolchain;
                 pbsMusl = musl;
@@ -640,6 +690,23 @@
                 # so it auto-loads at the default 20- prefix. Closure: openssl,
                 # zlib, libzstd (libmongoc etc. are compiled in).
                 mongodb     = mkExt { extDrv = mongodb; extName = "mongodb"; extVersion = mongodbSpec.version; confFragment = "extension=mongodb"; };
+                # yaml, uuid, ds, mailparse and brotli only register functions,
+                # classes, INI entries or stream wrappers at MINIT; inert until
+                # called, so all auto-load at the default 20- prefix. Closures:
+                # libyaml (yaml), libuuid (uuid), none for the rest (brotli
+                # vendors libbrotli).
+                yaml        = mkExt { extDrv = yaml;      extName = "yaml";      extVersion = yamlSpec.version;      confFragment = "extension=yaml"; };
+                uuid        = mkExt { extDrv = uuid;      extName = "uuid";      extVersion = uuidSpec.version;      confFragment = "extension=uuid"; };
+                ds          = mkExt { extDrv = ds;        extName = "ds";        extVersion = dsSpec.version;        confFragment = "extension=ds"; };
+                mailparse   = mkExt { extDrv = mailparse; extName = "mailparse"; extVersion = mailparseSpec.version; confFragment = "extension=mailparse"; };
+                brotli      = mkExt { extDrv = brotli;    extName = "brotli";    extVersion = brotliSpec.version;    confFragment = "extension=brotli"; };
+                # xhprof ships without an auto-loader (confFragment=null, like
+                # pcov): its MINIT registers a zend_observer and replaces
+                # zend_execute_internal and zend_compile_file, which taxes
+                # every call whether or not profiling is enabled. Opt in per run with
+                # -dextension=xhprof. A regular `extension=` module, not a
+                # zend_extension.
+                xhprof      = mkExt { extDrv = xhprof;    extName = "xhprof";    extVersion = xhprofSpec.version;    confFragment = null; };
                 mbstring    = mkBuiltinExt "mbstring";
                 intl        = mkBuiltinExt "intl";
                 curl        = mkBuiltinExt "curl";
@@ -710,12 +777,11 @@
                 lz4  = mkExt { extDrv = lz4;  extName = "lz4";  extVersion = lz4Spec.version;  confFragment = "extension=lz4"; };
                 lzf  = mkExt { extDrv = lzf;  extName = "lzf";  extVersion = lzfSpec.version;  confFragment = "extension=lzf"; };
                 snappy = mkExt { extDrv = snappy; extName = "snappy"; extVersion = snappySpec.version; confFragment = "extension=snappy"; };
-              } // pkgs.lib.optionalAttrs (!darwin) {
-                # gettext is Linux-only (glibc + musl): both implement the
-                # gettext family in libc. Darwin opts out (apple-sdk_14 +
-                # Apple's libc lack a real libintl), so no gettext.so to
-                # package there.
+                # gettext: glibc and musl implement the gettext family in
+                # libc; Darwin links the bundled GNU libintl (deps.gettext).
                 gettext = mkBuiltinExt "gettext";
+                # ldap: ext/ldap over the bundled OpenLDAP client libs.
+                ldap = mkBuiltinExt "ldap";
               } // pkgs.lib.optionalAttrs (pkgs.lib.versionOlder phpKey "8.5") {
                 # opcache: --enable-opcache produces opcache.so on 8.1–8.4.
                 # PHP 8.5 made opcache always-static (built into bin/php);

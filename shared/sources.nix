@@ -240,6 +240,54 @@
     version = "1.23.7";
   };
 
+  # libaom — AV1 reference codec (encoder + decoder), libavif's codec.
+  # Cmake-based; nasm for the x86 SIMD kernels.
+  libaom = {
+    url = "https://storage.googleapis.com/aom-releases/libaom-3.15.3.tar.gz";
+    sha256 = "12c01dc731ed7b5a999e28120b45bf58a002ba3435a4ba2cfbc1e084a27c9c04";
+    version = "3.15.3";
+  };
+
+  # libavif — AVIF container library behind ext/gd's --with-avif
+  # (imageavif / imagecreatefromavif). Cmake-based; libaom is its only
+  # codec. The GitHub tag archive extracts to libavif-<ver>/.
+  libavif = {
+    url = "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.4.2.tar.gz";
+    sha256 = "2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d";
+    version = "1.4.2";
+  };
+
+  # GNU gettext — Darwin only, for its libintl (ext/gettext). glibc and
+  # musl implement gettext in libc, so the Linux legs never build it.
+  gettext = {
+    url = "https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz";
+    sha256 = "71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7";
+    version = "1.0";
+  };
+
+  # OpenLDAP — client libraries (libldap, liblber) for ext/ldap. TLS via
+  # the bundled openssl; no slapd, no SASL.
+  openldap = {
+    url = "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.6.16.tgz";
+    sha256 = "8d8452bc3f56aa7a392c62dd377733f83d1314eed6c52fe44028439a3bb4df18";
+    version = "2.6.16";
+  };
+
+  # libyaml — YAML parser/emitter behind the yaml PECL extension.
+  libyaml = {
+    url = "https://github.com/yaml/libyaml/releases/download/0.2.7/yaml-0.2.7.tar.gz";
+    sha256 = "0c39256b8be0fc689f5c7bfdea1bc9f3fb1fd648468fd3cc6fd375e09ffb6f13";
+    version = "0.2.7";
+  };
+
+  # libuuid — from util-linux; only libuuid is built. Behind the uuid
+  # PECL extension.
+  libuuid = {
+    url = "https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz";
+    sha256 = "fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec";
+    version = "2.42.4";
+  };
+
   # ImageMagick — image manipulation library. The C library ImageMagick (7.x
   # MagickWand API) is consumed by the imagick PECL extension. Wired against
   # our bundled image-format delegates: png/jpeg/webp/freetype/xml/zlib/bzip2
@@ -907,6 +955,69 @@
   # compile against it. They are scoped to 8.6 rather than bumped for
   # every minor so that adding 8.6 leaves the 8.1–8.5 artifacts untouched;
   # fold a row back into a single series when the default pin catches up.
+  # yaml PECL extension. libyaml bindings (yaml_parse / yaml_emit).
+  # 2.x declares <min>7.1.0</min> with no ceiling.
+  yamlVersions = {
+    "2" = {
+      version = "2.3.0";
+      url = "https://pecl.php.net/get/yaml-2.3.0.tgz";
+      sha256 = "bc8404807a3a4dc896b310af21a7f8063aa238424ff77f27eb6ffa88b5874b8a";
+    };
+  };
+
+  # xhprof PECL extension. Function-level profiler; the extension lives
+  # in extension/ inside the tarball. 2.x declares <min>7.0.0</min>.
+  xhprofVersions = {
+    "2" = {
+      version = "2.3.10";
+      url = "https://pecl.php.net/get/xhprof-2.3.10.tgz";
+      sha256 = "251aee99c2726ebc6126e1ff0bb2db6e2d5fd22056aa335e84db9f1055d59d95";
+    };
+  };
+
+  # ds PECL extension (php-ds). Held on the 1.x API: 2.0 removed Vector,
+  # Deque, Stack, Queue and PriorityQueue, which is what php-ds/php-ds
+  # and its users target. 1.8 declares <min>8.2.0</min>, so 8.1 has no
+  # build (extensionUnavailable).
+  dsVersions = {
+    "1" = {
+      version = "1.8.0";
+      url = "https://pecl.php.net/get/ds-1.8.0.tgz";
+      sha256 = "19abac84376399017590e11c08297e6784e332ec7eb26665a55f8818333d73c0";
+    };
+  };
+
+  # uuid PECL extension. util-linux libuuid bindings (uuid_create etc.);
+  # links the bundled libuuid. 1.x declares <min>7.0.0</min>.
+  uuidVersions = {
+    "1" = {
+      version = "1.3.0";
+      url = "https://pecl.php.net/get/uuid-1.3.0.tgz";
+      sha256 = "b7af055e2c409622f8c5e6242d1c526c00e011a93c39b10ca28040b908da3f37";
+    };
+  };
+
+  # mailparse PECL extension. MIME message parsing. 3.x declares
+  # <min>7.3.0</min>. No external C library.
+  mailparseVersions = {
+    "3" = {
+      version = "3.2.1";
+      url = "https://pecl.php.net/get/mailparse-3.2.1.tgz";
+      sha256 = "a9f092ae84f32f15149a09a9a278bb20d3794cbfb57893eab4933814d7ab2fd5";
+    };
+  };
+
+  # brotli PECL extension (kjdev/php-ext-brotli). Vendors libbrotli.
+  # Tracks the whole 0.x line like snappy: upstream bumps the minor for
+  # routine releases.
+  brotliVersions = {
+    "0" = {
+      version = "0.21.1";
+      url = "https://pecl.php.net/get/brotli-0.21.1.tgz";
+      sha256 = "33574094e39a433ede3570ba6fcf15d356fc3489abbda396f8cdac472338e1ce";
+    };
+  };
+
   extensionMatrix = {
     xdebug        = { default = "3.5";   "8.6" = "3.6"; };
     opentelemetry = { default = "1.2";   "8.6" = "1.5"; };
@@ -920,7 +1031,8 @@
   #
   # 8.1: protobuf 5.x dropped PHP 8.1 (package.xml <min>8.2.0). 8.1 keeps
   # the prior 4.33.6 build via its frozen artifact (frozen/php-8.1.json),
-  # spliced into the 8.1 section at index-generation time.
+  # spliced into the 8.1 section at index-generation time. ds 1.8
+  # declares <min>8.2.0</min> and never had an 8.1 build here.
   #
   # 8.6: removed the XtOffsetOf / zval_dtor / INI_* / WRONG_PARAM_COUNT /
   # EMPTY_SWITCH_DEFAULT_CASE aliases (UPGRADING.INTERNALS), and none of
@@ -931,13 +1043,16 @@
   # a name once a release builds — via extensionMatrix if the new release
   # should not also move the older minors.
   extensionUnavailable = {
-    "8.1" = [ "protobuf" ];
+    "8.1" = [ "protobuf" "ds" ];
     "8.6" = [
       "amqp" "apcu" "excimer" "igbinary" "imagick" "memcached" "msgpack"
       "pcov" "protobuf" "redis" "spx" "vips"
       # lzf: 8.6 changed php_stream_filter_alloc(); 1.7.0 (2022) is the
       # latest release and no fix is published.
       "lzf"
+      # Added 2026-12: ds 1.8.0 (and 2.0.0) still call XtOffsetOf; yaml
+      # 2.3.0 calls zval_dtor (parse.c, yaml.c).
+      "ds" "yaml"
     ];
   };
 
