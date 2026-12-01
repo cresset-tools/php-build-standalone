@@ -765,7 +765,28 @@ The workflow for a patch bump is:
 The `lint-frozen-coverage` CI job (runs on every PR and push to `main`)
 enforces this ordering: if `sources.nix` has been bumped relative to
 `origin/main` but the prior patch has no frozen entry, the lint fails with a
-clear message and the exact freeze command to run.
+clear message and the exact freeze command to run. Tool bundles get the same
+treatment: `shared/published-tools.nix` lists every tool the index publishes
+(flake.nix builds the tool releases from it and asserts the two agree), and
+both the lint and `auto-freeze-superseded.sh` read it, writing to
+`frozen/<tool>.json`.
+
+The lint reasons about `sources.nix` diffs. The `index-drop-check` CI job
+checks the outcome instead: it lists every tag the assembled release-bundles
+would publish (`nix run .#list-publish-tags -- <tree>`, live builds plus
+spliced frozen entries) and fails if any tag the live index serves is
+missing, printing the freeze commands. A removal that is meant to happen is
+listed in `index-drop-allowlist.json` (a regex over the tag plus a reason).
+The job also gates `publish`.
+
+A tag that a publish already dropped can still be frozen from the last
+snapshot that served it, since old `/versions/<V>/` trees and blobs stay on
+the origin:
+
+```sh
+nix run .#freeze-publish-entries -- --index-version r44575407992 \
+  'rabbitmq-4.2.6-*' --reason 'restored after an unfrozen bump'
+```
 
 Frozen differs from yanked: a yanked artifact is one the operator wants users
 to avoid (it carries a regression or security issue). A frozen artifact is one

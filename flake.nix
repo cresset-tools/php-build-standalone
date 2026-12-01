@@ -1529,6 +1529,12 @@
           auto-freeze-superseded = mkApp "auto-freeze-superseded"
             (with pkgs; [ bash coreutils git nix jq ])
             ./scripts/auto-freeze-superseded.sh;
+          list-publish-tags = mkApp "list-publish-tags"
+            (with pkgs; [ coreutils curl jq ])
+            ./scripts/list-publish-tags.sh;
+          check-index-drops = mkApp "check-index-drops"
+            (with pkgs; [ coreutils gnugrep gnused jq ])
+            ./scripts/check-index-drops.sh;
         });
 
       # Hacking shell. Same toolchain as the derivations consume, but
