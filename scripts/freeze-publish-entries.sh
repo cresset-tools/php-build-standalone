@@ -11,6 +11,13 @@
 #   --from-local <dir>   read index from a local tree (e.g. output of
 #                        `nix build .#index`) instead of the network.
 #   --reason "<text>"    human-readable reason string stored in frozen entries.
+#   --index-version <V>  read sections from the /versions/<V>/ snapshot instead
+#                        of the one the live root points at. Recovery path for a
+#                        tag that a publish already dropped: older snapshots stay
+#                        served (rsync-publish-tree.sh never deletes them), so
+#                        the dropped tag can still be frozen from the last
+#                        snapshot that carried it. Sections the root lists but
+#                        that snapshot lacks are skipped.
 #
 # Reads/writes frozen/ directory relative to cwd.
 # Idempotent: re-freezing an already-frozen tag is a no-op.
@@ -22,6 +29,7 @@ set -euo pipefail
 GLOBS=()
 LOCAL_DIR=""
 REASON=""
+INDEX_VERSION=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -31,6 +39,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --reason)
       REASON="$2"
+      shift 2
+      ;;
+    --index-version)
+      INDEX_VERSION="$2"
       shift 2
       ;;
     -*)
@@ -45,7 +57,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ${#GLOBS[@]} -eq 0 ]]; then
-  echo "usage: $0 [--from-local <dir>] [--reason '...'] <glob> [<glob>...]" >&2
+  echo "usage: $0 [--from-local <dir>] [--index-version <V>] [--reason '...'] <glob> [<glob>...]" >&2
   exit 1
 fi
 
@@ -91,6 +103,10 @@ ROOT_VERSION="$(echo "$root_json" | jq -r '.version')"
 if [[ -z "$ROOT_VERSION" || "$ROOT_VERSION" == "null" ]]; then
   echo "FAIL: root index has no .version field" >&2
   exit 1
+fi
+if [[ -n "$INDEX_VERSION" ]]; then
+  echo "reading sections from snapshot $INDEX_VERSION (live root is $ROOT_VERSION)" >&2
+  ROOT_VERSION="$INDEX_VERSION"
 fi
 
 # ---- Glob matching helper ----
@@ -148,7 +164,13 @@ while IFS= read -r target; do
       section_path="$INDEX_BASE$section_rel"
     fi
 
-    section_json="$(fetch_json "$section_path")"
+    if [[ -n "$INDEX_VERSION" ]]; then
+      # An older snapshot need not carry every section the live root
+      # lists (a section added since then 404s there): skip, don't fail.
+      section_json="$(fetch_json "$section_path" 2>/dev/null)" || continue
+    else
+      section_json="$(fetch_json "$section_path")"
+    fi
     kind="$(echo "$section_json" | jq -r '.kind')"
     name="$(echo "$section_json" | jq -r '.name')"
 
