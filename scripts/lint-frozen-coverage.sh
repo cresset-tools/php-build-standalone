@@ -17,8 +17,8 @@
 #      frozen/php-<minor>.json must start with `php-<prior-version>-`.
 #   2. For each PHP minor in baseline but absent in current (EOL'd):
 #      same coverage requirement for the prior version.
-#   3. For each service-style flat pin (sources.mariadb, sources.redis,
-#      sources.mkcert): if .version changed (forward bump), at least one
+#   3. For each `flat` tool in shared/published-tools.nix (sources.mariadb,
+#      sources.rabbitmq, …): if .version changed (forward bump), at least one
 #      entry in frozen/<svc>.json must start with `<svc>-<prior>-`. These
 #      services have a single pinned version (the source attrset is flat,
 #      not a versions map), so one frozen file per service accumulates every
@@ -29,10 +29,15 @@
 #      `<ext>-<prior>+php`. The tag is filed under whichever PHP minor it
 #      was built for, so the lint accepts a match in any minor file.
 #   5. For each `<tool>Versions.<series>.version` forward bump where
-#      <tool> is a TOOL_VERSION_MAPS member (mysql, opensearch): same requirement as
+#      <tool> is a `versionMaps` tool in shared/published-tools.nix
+#      (mysql, opensearch): same requirement as
 #      rule 3 — at least one entry in frozen/<tool>.json starting with
 #      `<tool>-<prior>-`. These are tools that happen to ship several
 #      concurrently-pinned series, not PHP-bound extensions.
+#   6. Every tool shared/published-tools.nix lists resolves in sources.nix
+#      (sources.<flat>.version, sources.<map>Versions). flake.nix builds the
+#      published tool set from the same list and asserts it matches, so
+#      rules 3 and 5 cover every tool the index publishes.
 
 set -euo pipefail
 
@@ -202,6 +207,36 @@ while IFS= read -r minor; do
   check_frozen_coverage "$minor" "$prev_version" "$prev_version" "$context"
 done < <(echo "$prev_versions" | jq -r 'keys[]')
 
+# ---- Published tools ----
+# Kept identical to auto-freeze-superseded.sh. The list of tools the index
+# publishes comes from shared/published-tools.nix, which flake.nix also
+# builds its tool releases from (and asserts against). Both scripts used to
+# hardcode their own copy, which lacked erlang/rabbitmq/jdk/mailpit — so the
+# 2026-11-29 rabbitmq 4.2.6 → 4.2.9 bump passed this lint unfrozen.
+published_tools="$(nix eval --json --impure --expr "import $PWD/shared/published-tools.nix")"
+mapfile -t FLAT_TOOLS < <(echo "$published_tools" | jq -r '.flat[]')
+mapfile -t TOOL_VERSION_MAPS < <(echo "$published_tools" | jq -r '.versionMaps[]')
+
+# Tag versions spell `+` as `_` (jdk 21.0.11+10 → jdk-21.0.11_10-…).
+tag_version() { echo "${1//+/_}"; }
+
+# Rule 6: every listed tool must resolve in sources.nix. A stale name here
+# would otherwise make rules 3/5 skip that tool silently.
+curr_attrs="$(nix eval --json --impure --expr "builtins.attrNames (import $curr_file)")"
+for svc in "${FLAT_TOOLS[@]}"; do
+  v="$(nix eval --json --impure --expr "(import $curr_file).$svc.version or null" | jq -r '. // empty')"
+  if [[ -z "$v" ]]; then
+    echo "FAIL: shared/published-tools.nix lists flat tool '$svc' but sources.nix has no $svc.version." >&2
+    FAIL=1
+  fi
+done
+for t in "${TOOL_VERSION_MAPS[@]}"; do
+  if ! echo "$curr_attrs" | jq -e --arg a "${t}Versions" 'index($a) != null' >/dev/null; then
+    echo "FAIL: shared/published-tools.nix lists version map '$t' but sources.nix has no ${t}Versions." >&2
+    FAIL=1
+  fi
+done
+
 # ---- Service-style single-version pins (MariaDB, Redis, …) ----
 # Same invariant as PHP, with a flatter shape: sources.<svc> is a single
 # {url,sha256,version} attrset rather than a versions map, so there's no
@@ -215,13 +250,15 @@ check_service_frozen_coverage() {
   local context="$4"
 
   local frozen_file="frozen/$svc.json"
-  local prefix="$svc-$prior_version-"
+  local prior_tag_version
+  prior_tag_version="$(tag_version "$prior_version")"
+  local prefix="$svc-$prior_tag_version-"
 
   if [[ ! -f "$frozen_file" ]]; then
     echo "FAIL: $context" >&2
     echo "      $frozen_file does not exist." >&2
     echo "To freeze the prior version:" >&2
-    echo "    nix run .#freeze-publish-entries -- '$svc-${prior_version}-*' --reason 'superseded by ${curr_version}'" >&2
+    echo "    nix run .#freeze-publish-entries -- '$svc-${prior_tag_version}-*' --reason 'superseded by ${curr_version}'" >&2
     echo "    git add $frozen_file && git commit" >&2
     FAIL=1
     return
@@ -233,7 +270,7 @@ check_service_frozen_coverage() {
     echo "FAIL: $context" >&2
     echo "      No entries starting with '$prefix' found in $frozen_file." >&2
     echo "To freeze the prior version:" >&2
-    echo "    nix run .#freeze-publish-entries -- '$svc-${prior_version}-*' --reason 'superseded by ${curr_version}'" >&2
+    echo "    nix run .#freeze-publish-entries -- '$svc-${prior_tag_version}-*' --reason 'superseded by ${curr_version}'" >&2
     echo "    git add $frozen_file && git commit" >&2
     FAIL=1
   fi
@@ -259,9 +296,9 @@ check_service_pin() {
   fi
 }
 
-check_service_pin mariadb MariaDB
-check_service_pin redis   Redis
-check_service_pin mkcert  mkcert
+for svc in "${FLAT_TOOLS[@]}"; do
+  check_service_pin "$svc" "$svc"
+done
 
 # ---- Tool version maps ------------------------------------------------------
 # A `<name>Versions` attr is *not* automatically a PHP-bound extension. mysql
@@ -271,9 +308,9 @@ check_service_pin mkcert  mkcert
 # service shape of rule 3 — not `mysql-<ver>+php<minor>-...`. The freeze script
 # files those under frozen/mysql.json (it routes kind=tool by name), so the
 # coverage check is check_service_frozen_coverage, not the extension one.
-# Listed explicitly because the two map shapes are structurally identical in
-# sources.nix; only the consuming derivation tells them apart.
-TOOL_VERSION_MAPS=(mysql opensearch)
+# Listed (in shared/published-tools.nix `versionMaps`, read above) because the
+# two map shapes are structurally identical in sources.nix; only the
+# consuming derivation tells them apart.
 
 is_tool_version_map() {
   local name="$1"

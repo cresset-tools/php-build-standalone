@@ -12,6 +12,10 @@
 #                                expected-fail (Alpine).
 #   assemble                   — 2-OS matrix (ubuntu-latest, depot-macos-26); builds
 #                                release-bundle and uploads it per platform.
+#   index-drop-check           — after assemble; fails if the assembled tree
+#                                would stop publishing a tag the live index
+#                                serves (freeze it, or allowlist it in
+#                                index-drop-allowlist.json). Gates publish.
 #   verify-reproducible-index  — runs in parallel with assemble; builds
 #                                release-bundle twice and byte-diffs the trees.
 #   publish                    — tags only; downloads both release-bundle
@@ -688,6 +692,57 @@ jobs:
           path: result/
           if-no-files-found: error
 
+      # The tags this leg would publish (live builds + spliced frozen/
+      # entries), for index-drop-check. A few hundred KB, so that job
+      # doesn't have to download the GB-sized bundles to compare.
+      - name: List published tags
+        run: nix run .#list-publish-tags -- result > "publish-tags-${{ matrix.artifact }}.txt"
+
+      - name: Upload published-tags list
+        uses: actions/upload-artifact@v7
+        with:
+          name: publish-tags-${{ matrix.artifact }}
+          path: publish-tags-${{ matrix.artifact }}.txt
+          if-no-files-found: error
+
+  # Fails when publishing this tree would drop a tag the live index serves.
+  # The new set is exactly what assemble built — index.nix's live builds
+  # plus every frozen/*.json entry — so this compares the real publish set,
+  # not a re-derivation of it. Catches what lint-frozen-coverage can't: a
+  # bump of something the lint doesn't know about, a deleted frozen entry,
+  # a target or flavor dropped from the matrix. On 2026-11-29 the
+  # rabbitmq 4.2.6 → 4.2.9 bump dropped rabbitmq-4.2.6 and erlang-27.3.4.11
+  # and broke `bougie start` for every Mage-OS project.
+  #
+  # Fix a failure by freezing the listed tags (the job prints the
+  # commands); an intentional removal goes in index-drop-allowlist.json
+  # with a reason. Also gates `publish`, so a tag push can't drop them
+  # either.
+  index-drop-check:
+    name: index drop check
+    runs-on: ubuntu-latest
+    needs: [assemble]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Download published-tags lists
+        uses: actions/download-artifact@v8
+        with:
+          pattern: publish-tags-*
+          path: publish-tags/
+          merge-multiple: true
+
+      - name: List live tags
+        env:
+          PUBLISH_INDEX_BASE: https://${{ env.INDEX_HOST }}
+        run: nix run .#list-publish-tags -- "$PUBLISH_INDEX_BASE" > live-tags.txt
+
+      - name: Compare
+        run: nix run .#check-index-drops -- live-tags.txt publish-tags/*.txt
+
   # Phase 9 — Reproducibility audit.
   # Runs in parallel with assemble (needs only build-tarball). Builds
   # release-bundle twice using --rebuild so Nix re-derives the same
@@ -758,7 +813,7 @@ jobs:
   publish:
     name: prepare publish tree
     runs-on: ubuntu-latest
-    needs: [build-tarball, build-mariadb, build-redis, build-erlang, distro-matrix, assemble]
+    needs: [build-tarball, build-mariadb, build-redis, build-erlang, distro-matrix, assemble, index-drop-check]
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read   # no Pages/Releases push

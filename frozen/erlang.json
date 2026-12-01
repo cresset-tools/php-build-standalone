@@ -1,0 +1,156 @@
+{
+  "entries": [
+    {
+      "frozen_at": "2026-12-01T10:53:26Z",
+      "kind": "tool",
+      "manifest": {
+        "binaries": [
+          "erl",
+          "erlc",
+          "escript",
+          "epmd"
+        ],
+        "blob": {
+          "sha256": "c60c823724edd99ccf6553dd4bcc587c6d8a9c5ba3506017e7cb4d12bdc7fec8",
+          "size": 22331082,
+          "url": "{BLOB_BASE}/blobs/c6/c60c823724edd99ccf6553dd4bcc587c6d8a9c5ba3506017e7cb4d12bdc7fec8"
+        },
+        "build_info": {
+          "nixpkgs_rev": "549bd84d6279f9852cae6225e372cc67fb91a4c1",
+          "output_tree_sha256": "124d0d7df5981fe9699d0bd8c0af33b1f4936709945de5436c803a85bcd8262b"
+        },
+        "bundled_libraries": {
+          "erlang": "27.3.4.11"
+        },
+        "closure": [
+          {
+            "hash": "7a5j85nz",
+            "name": "zlib",
+            "sha256": "b1e03a0b122bd239dd6c9db8b168f34bc0b671e1638a7d29640e175c65d656c6",
+            "size": 69669,
+            "url": "{BLOB_BASE}/blobs/b1/b1e03a0b122bd239dd6c9db8b168f34bc0b671e1638a7d29640e175c65d656c6",
+            "version": "1.4"
+          },
+          {
+            "hash": "nkknjs3i",
+            "name": "openssl",
+            "sha256": "d4c6cee1713da5d12b5f009b97599e4a011d53df901290165a46b080da80270b",
+            "size": 2651990,
+            "url": "{BLOB_BASE}/blobs/d4/d4c6cee1713da5d12b5f009b97599e4a011d53df901290165a46b080da80270b",
+            "version": "3.5.9"
+          },
+          {
+            "hash": "liyaj8a2",
+            "name": "ncurses",
+            "sha256": "d9cc9c8968beb70264c96da60f39463e2bfa5da20c9efb2799832dadf2a971eb",
+            "size": 219890,
+            "url": "{BLOB_BASE}/blobs/d9/d9cc9c8968beb70264c96da60f39463e2bfa5da20c9efb2799832dadf2a971eb",
+            "version": "6.6"
+          }
+        ],
+        "flavor": "default",
+        "kind": "tool",
+        "libc": {
+          "family": "darwin",
+          "min": "11.0"
+        },
+        "name": "erlang",
+        "schema": 1,
+        "tag": "erlang-27.3.4.11-aarch64-apple-darwin-default",
+        "target": "aarch64-apple-darwin",
+        "version": "27.3.4.11"
+      },
+      "name": "erlang",
+      "reason": "superseded by 4.2.9 / 27.3.4.20; restored from snapshot r44575407992 after r46284460969 dropped it",
+      "section_entry": {
+        "flavor": "default",
+        "manifest": {
+          "path": "/versions/r44575407992/targets/aarch64-apple-darwin/manifests/tool/erlang/27.3.4.11/erlang-27.3.4.11-aarch64-apple-darwin-default.json",
+          "sha256": "37853c2e7bcfec11e841bd95799004dc3672455bd1912d2f9de935b227ac5470"
+        },
+        "tag": "erlang-27.3.4.11-aarch64-apple-darwin-default",
+        "version": "27.3.4.11",
+        "yanked": false
+      },
+      "tag": "erlang-27.3.4.11-aarch64-apple-darwin-default",
+      "target": "aarch64-apple-darwin"
+    },
+    {
+      "frozen_at": "2026-12-01T10:53:26Z",
+      "kind": "tool",
+      "manifest": {
+        "binaries": [
+          "erl",
+          "erlc",
+          "escript",
+          "epmd"
+        ],
+        "blob": {
+          "sha256": "8efee0a52adddaabb2cd903dff4e367affbf972dc5d06ae7cabd5bc3ab371f30",
+          "size": 22619579,
+          "url": "{BLOB_BASE}/blobs/8e/8efee0a52adddaabb2cd903dff4e367affbf972dc5d06ae7cabd5bc3ab371f30"
+        },
+        "build_info": {
+          "nixpkgs_rev": "549bd84d6279f9852cae6225e372cc67fb91a4c1",
+          "output_tree_sha256": "8fc86654e7518d0ed222cdb62fd53f9e6753491983db48998cd03bee027017fd"
+        },
+        "bundled_libraries": {
+          "erlang": "27.3.4.11"
+        },
+        "closure": [
+          {
+            "hash": "r2r1hwya",
+            "name": "zlib",
+            "sha256": "bf918e06fbd1f3857068fd6f051b5d3bdf1213142da2fea6d4599341fc9dc933",
+            "size": 82441,
+            "url": "{BLOB_BASE}/blobs/bf/bf918e06fbd1f3857068fd6f051b5d3bdf1213142da2fea6d4599341fc9dc933",
+            "version": "1.4"
+          },
+          {
+            "hash": "k6mxyh8b",
+            "name": "openssl",
+            "sha256": "9e2213c6ad718eb824bf03739868fdd6c2a5e7d5d87c63886a6c73219af9bb8f",
+            "size": 2376149,
+            "url": "{BLOB_BASE}/blobs/9e/9e2213c6ad718eb824bf03739868fdd6c2a5e7d5d87c63886a6c73219af9bb8f",
+            "version": "3.5.9"
+          },
+          {
+            "hash": "grpadm5y",
+            "name": "ncurses",
+            "sha256": "26f1d5624ff7fe2b71b4eea4d63c7e638ddd3c1f87986f0634371bfa76319eaa",
+            "size": 245294,
+            "url": "{BLOB_BASE}/blobs/26/26f1d5624ff7fe2b71b4eea4d63c7e638ddd3c1f87986f0634371bfa76319eaa",
+            "version": "6.6"
+          }
+        ],
+        "flavor": "default",
+        "kind": "tool",
+        "libc": {
+          "family": "gnu",
+          "min": "2.17"
+        },
+        "name": "erlang",
+        "schema": 1,
+        "tag": "erlang-27.3.4.11-x86_64-unknown-linux-gnu-default",
+        "target": "x86_64-unknown-linux-gnu",
+        "version": "27.3.4.11"
+      },
+      "name": "erlang",
+      "reason": "superseded by 4.2.9 / 27.3.4.20; restored from snapshot r44575407992 after r46284460969 dropped it",
+      "section_entry": {
+        "flavor": "default",
+        "manifest": {
+          "path": "/versions/r44575407992/targets/x86_64-unknown-linux-gnu/manifests/tool/erlang/27.3.4.11/erlang-27.3.4.11-x86_64-unknown-linux-gnu-default.json",
+          "sha256": "856f36ce3a16ed1b1a79bfd9ac1966ec4d9f2c05ab591e1291da76a449591dce"
+        },
+        "tag": "erlang-27.3.4.11-x86_64-unknown-linux-gnu-default",
+        "version": "27.3.4.11",
+        "yanked": false
+      },
+      "tag": "erlang-27.3.4.11-x86_64-unknown-linux-gnu-default",
+      "target": "x86_64-unknown-linux-gnu"
+    }
+  ],
+  "name": "erlang",
+  "schema": 1
+}

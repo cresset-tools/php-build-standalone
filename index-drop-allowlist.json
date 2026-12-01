@@ -1,0 +1,8 @@
+{
+  "entries": [
+    {
+      "pattern": "^[a-z0-9_]+-(\\d+)\\.(\\d+)\\.\\d+\\+php\\1\\2-",
+      "reason": "PHP's own shared extensions (bcmath, intl, pdo_mysql, ...) carry the PHP patch as their version, so a PHP patch bump replaces e.g. bcmath-8.2.35+php82 with bcmath-8.2.36+php82. auto-freeze-superseded.sh freezes only the php-<patch> interpreter, not these; bougie resolves baseline extensions per PHP minor, unpinned, so the newer build is picked up. Delete this entry (and freeze '*-<prior>+php<mm>-*' on PHP bumps) if lockfile replay of an old patch needs the matching extension builds."
+    }
+  ]
+}
