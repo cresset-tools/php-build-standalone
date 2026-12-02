@@ -425,6 +425,13 @@ _check_rpath_resolves_partial() {
   done
 }
 
+linux_audit_glibc_floor() {
+  # Gate F: no symbol version above the glibc 2.17 floor (glibc leg only;
+  # the musl leg has no symbol versioning to check).
+  [ "$PBS_LIBC" = "gnu" ] || return 0
+  bash "${PBS_GLIBC_FLOOR_AUDIT:?must be set by tree.nix / tarball-store-path.nix}" "$PBS_INSTALL"
+}
+
 # ---- Phase dispatch ----
 #
 # Two callers feed this script:
@@ -458,7 +465,8 @@ case "$PBS_FINALIZE_MODE" in
       linux_audit_rpath_origin \
       linux_audit_needed_bare \
       linux_audit_interp \
-      linux_audit_rpath_resolves
+      linux_audit_rpath_resolves \
+      linux_audit_glibc_floor
     ;;
   store-path)
     run_phases \
@@ -472,7 +480,8 @@ case "$PBS_FINALIZE_MODE" in
       linux_audit_rpath_origin \
       linux_audit_needed_bare \
       linux_audit_interp \
-      linux_audit_rpath_resolves_partial
+      linux_audit_rpath_resolves_partial \
+      linux_audit_glibc_floor
     ;;
   *)
     echo "FAIL: unknown PBS_FINALIZE_MODE=$PBS_FINALIZE_MODE (expected full|store-path)" >&2

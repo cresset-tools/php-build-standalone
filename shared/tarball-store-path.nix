@@ -68,6 +68,7 @@ pkgs.stdenvNoCC.mkDerivation {
     # (3 hops back to store root from store/<X>/lib/foo.so).
     export PBS_INSTALL="$NIX_BUILD_TOP/staging"
     export PBS_FINALIZE_COMMON="${./finalize-common.sh}"
+    export PBS_GLIBC_FLOOR_AUDIT="${./audit-glibc-floor.sh}"
     export PBS_STORE_MANIFEST="${storeManifestFile}"
     export PBS_FINALIZE_MODE=store-path
     export PBS_LIBC="${if pbsMusl then "musl" else "gnu"}"
