@@ -86,7 +86,7 @@ for the index wire format.
   `steam-run`, `nix-alien`, or rebuilding the tarball with patchelf to point
   at the local loader). Same constraint PBS hits on NixOS.
 
-The 2.17 floor comes from a clang-18 + CentOS 7 sysroot toolchain (PBS-style
+The 2.17 floor comes from a clang-22 + CentOS 7 sysroot toolchain (PBS-style
 "modern compiler against old sysroot") — see [How it works](#how-it-works).
 
 **macOS** binaries target `MACOSX_DEPLOYMENT_TARGET=11.0` (Big Sur), aarch64
@@ -322,7 +322,7 @@ PHP-build-standalone uses Nix as a **toolchain provider only** — pinned
 clang / lld / autotools / cmake via a `flake.nix` — but the output is a
 plain `.tar.zst` that doesn't need Nix to consume.
 
-On Linux, the compiler is a wrapped `llvmPackages_18.clang-unwrapped`
+On Linux, the compiler is a wrapped `llvmPackages_22.clang-unwrapped`
 driving against a CentOS 7 sysroot (glibc 2.17, devtoolset-11
 libstdc++/libgcc), assembled from RPMs in `shared/sysroot.nix`. This is
 the PBS trick: modern compiler, old C runtime — so the resulting binaries
@@ -347,7 +347,7 @@ and the autotools deps with bespoke configure shapes (`bzip2`, `ncurses`,
 ```
    ┌──────────────────────────────────────────────────────────┐
    │  flake.nix (pinned via flake.lock)                       │
-   │    Linux: clang-18 wrapper + CentOS 7 sysroot            │
+   │    Linux: clang-22 wrapper + CentOS 7 sysroot            │
    │    Darwin: nixpkgs clang + MACOSX_DEPLOYMENT_TARGET=11.0 │
    └──────────────────────────────────────────────────────────┘
                             │
@@ -495,7 +495,7 @@ shared/                        component-agnostic build infra: toolchain,
                                  be split out when a second component
                                  (e.g. mariadb) lands its own sources.
   sysroot.nix                    CentOS 7 RPM-based glibc-2.17 sysroot (Linux)
-  clang-toolchain.nix            wrapped clang-18 + lld targeting sysroot
+  clang-toolchain.nix            wrapped clang-22 + lld targeting sysroot
   toolchain-darwin.nix           thin nixpkgs-clang wrapper (Darwin)
   toolchain.nix                  Linux build-tool pkg list
   toolchain-pkgs-darwin.nix      Darwin build-tool pkg list

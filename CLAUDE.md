@@ -19,7 +19,7 @@ for the distribution wire format see `DISTRIBUTION.md`.
   ZTS** flavors (ZTS was added on `feat/zts-build`, commit `d218cd9`).
   CLI + FPM SAPIs.
 - **Targets:** `x86_64-unknown-linux-gnu` (glibc 2.17 floor, manylinux2014
-  baseline via CentOS 7 sysroot + clang 18), `x86_64-unknown-linux-musl`
+  baseline via CentOS 7 sysroot + clang 22), `x86_64-unknown-linux-musl`
   (musl 1.2.5 via nixpkgs `pkgsMusl`, dynamically linked against system musl —
   runs on Alpine; PHP + extensions only, no service/tool bundles — added 0.2.5),
   and `aarch64-apple-darwin` (macOS 11+). No aarch64-linux yet.
@@ -82,7 +82,7 @@ shared/                   component-agnostic build infra (toolchain, sysroot,
   sources.nix             per-dep {url, sha256, version} pins + phpVersions
                           + <ext>Versions + latestPhp.
   sysroot.nix             CentOS 7 RPM sysroot (Linux glibc 2.17 floor).
-  clang-toolchain.nix     wrapped clang-18 + lld → sysroot.
+  clang-toolchain.nix     wrapped clang-22 + lld → sysroot.
   toolchain-darwin.nix    nixpkgs clang wrapper, MACOSX_DEPLOYMENT_TARGET=11.0.
   mkDep.nix               derivation factory with autotools template +
                           declarative knobs (configureFlags, auditLibs,
@@ -94,7 +94,7 @@ shared/                   component-agnostic build infra (toolchain, sysroot,
   finalize-{linux,darwin}.sh + finalize-common.sh
                           strip → patchelf/install_name_tool → per-binary
                           RPATHs → .pc/.la detoxify → text-file /nix/store
-                          scrub → audit gates A–E.
+                          scrub → audit gates A–F (F: glibc 2.17 symbol floor).
   closure.nix             walks the finalized tree, emits closures.json
                           (per-.so transitive store-path closure).
   tarball-store-path.nix  per-store-path .tar.zst + .sha256.
@@ -326,7 +326,7 @@ Inputs to the derivation hash, in stability order:
 
 1. **Source identity** — upstream tarball URL + SHA256 (`shared/sources.nix`).
 2. **Patch set** — every patch applied, by file content.
-3. **Toolchain** — clang 18 + lld + CentOS 7 sysroot on Linux; nixpkgs
+3. **Toolchain** — clang 22 + lld + CentOS 7 sysroot on Linux; nixpkgs
    clang + macOS SDK on Darwin.
 4. **Configure flags** — exact arguments to `configure` / `cmake` / `meson`.
 5. **Build environment** — `SOURCE_DATE_EPOCH`, `LC_ALL=C`, locale-stable
@@ -527,7 +527,7 @@ now live in `~/bougie` alongside the Rust implementation in
 - **musl variant.** *Shipped in 0.2.5* (`x86_64-unknown-linux-musl`).
   Dynamic-against-system-musl (not static — keeps `dlopen`/extensions),
   matching python-build-standalone's `20250311` switch. Built with the
-  glibc clang-18 re-pointed at nixpkgs `pkgsMusl.musl` as a sysroot
+  glibc clang-22 re-pointed at nixpkgs `pkgsMusl.musl` as a sysroot
   (`shared/toolchain-musl.nix`); `-D__MUSL__` activates PHP's musl guards
   (TSRM drops initial-exec TLS — required for ZTS extension `dlopen`).
   Remaining: `aarch64-unknown-linux-musl`, and the service/tool bundles on

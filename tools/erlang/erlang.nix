@@ -31,7 +31,7 @@ let
   # system libc/libcompiler_rt has the helpers already.
   compilerRtBuiltins =
     if stdenv.isDarwin then null
-    else "${pkgs.llvmPackages_18.compiler-rt}/lib/linux/libclang_rt.builtins-x86_64.a";
+    else "${pkgs.llvmPackages_22.compiler-rt}/lib/linux/libclang_rt.builtins-x86_64.a";
 in
 mkDep {
   name = "erlang";

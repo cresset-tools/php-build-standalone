@@ -749,7 +749,7 @@
   # skeleton with every PKG_CHECK_MODULES / PHP_CHECK_LIBRARY block left
   # commented out, and PHP_NEW_EXTENSION names only opentelemetry.c and
   # otel_observer.c. It does compile with `-Wall -Wextra -Werror`, which
-  # our clang 18 has to clear — see php/build-opentelemetry.sh.
+  # our clang 22 has to clear — see php/build-opentelemetry.sh.
   #
   # 1.2.x declares <min>7.1.0</min> with no ceiling. Note this ships only
   # the observer API; OTLP export happens in userland, over HTTP+protobuf
