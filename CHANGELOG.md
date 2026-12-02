@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.26](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.25...v0.2.26) (2026-12-02)
+
+
+### Features
+
+* **ext:** add yaml, uuid, ds, mailparse, brotli, xhprof, ldap and gd AVIF ([69001a8](https://github.com/cresset-tools/php-build-standalone/commit/69001a872e4d8be88494a63985e0702473e3cd86))
+
+
+### Bug Fixes
+
+* **bougie:** locked installs fetch the pinned manifest, not the live tag ([2e395a5](https://github.com/cresset-tools/php-build-standalone/commit/2e395a5307c85de55218330c208e618fec62fe0c))
+* **php-runtime:** freeze every published tool on a bump ([3ec1ad2](https://github.com/cresset-tools/php-build-standalone/commit/3ec1ad2ef9bd16f14f04578516666ee531409ac6))
+* **php-runtime:** serve rabbitmq 4.2.6 and erlang 27.3.4.11 again ([56a0828](https://github.com/cresset-tools/php-build-standalone/commit/56a08282d4b51e18859f2d7fc6b045ffd0574fc3))
+
+
+### CI
+
+* **php-runtime:** fail a PR that would drop a tag the live index serves ([a903753](https://github.com/cresset-tools/php-build-standalone/commit/a903753e5c90d5fac97123872b6b5112e6025273))
+
 ## [0.2.25](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.24...v0.2.25) (2026-12-01)
 
 
