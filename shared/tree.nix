@@ -63,6 +63,7 @@ pkgs.stdenvNoCC.mkDerivation {
 
     export PBS_INSTALL="$out"
     export PBS_FINALIZE_COMMON="${./finalize-common.sh}"
+    export PBS_GLIBC_FLOOR_AUDIT="${./audit-glibc-floor.sh}"
     export PBS_STORE_MANIFEST="${storeManifestFile}"
     export PBS_LIBC="${if pbsMusl then "musl" else "gnu"}"
     mkdir -p "$PBS_INSTALL"

@@ -3,7 +3,7 @@
 # Same shape as clang-toolchain.nix (the glibc leg): nixpkgs's modern
 # *glibc-hosted* clang (unwrapped) re-pointed at a musl sysroot via
 # --target + explicit -B/-L/-isystem. The compiler runs on the glibc build
-# host and merely *targets* musl — so we reuse the already-cached clang-18
+# host and merely *targets* musl — so we reuse the already-cached clang-22
 # from nixpkgs rather than pkgsMusl's clang (which would mean compiling all
 # of LLVM against musl: hours, uncached).
 #
@@ -25,7 +25,7 @@
 # building LLVM from source). See cxxFlags + the cxxGcc inputs below.
 { stdenvNoCC
 , lib
-, llvmPackages_18
+, llvmPackages_22
 , bash
 , muslOut
 , muslDev
@@ -33,7 +33,7 @@
 , cxxGccLib     # pkgsMusl gcc (lib): libstdc++.so.6
 }:
 let
-  llvm = llvmPackages_18;
+  llvm = llvmPackages_22;
   clang = llvm.clang-unwrapped;
   clangLib = llvm.clang-unwrapped.lib;
   lld = llvm.lld;

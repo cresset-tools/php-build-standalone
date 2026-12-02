@@ -82,7 +82,7 @@
             }
             else if musl
             then pkgs.callPackage ./shared/toolchain-musl.nix {
-              # glibc-hosted clang-18 (cached, same as the gnu leg) targeting
+              # glibc-hosted clang-22 (cached, same as the gnu leg) targeting
               # musl; musl libc/headers/crt come from pkgsMusl.musl, and the
               # C++ runtime (libstdc++) from pkgsMusl's gcc — both cached.
               muslOut = pkgs.pkgsMusl.musl;
