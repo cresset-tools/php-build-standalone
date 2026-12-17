@@ -15,12 +15,12 @@
 # is the raw binary; we add only the flags we want.
 { stdenvNoCC
 , lib
-, llvmPackages_18
+, llvmPackages_22
 , bash
 , sysroot
 }:
 let
-  llvm = llvmPackages_18;
+  llvm = llvmPackages_22;
   clang = llvm.clang-unwrapped;
   # clang ships its compiler-internal headers (stdarg.h, stddef.h, the
   # Intel intrinsics, etc.) in a separate -lib output to keep the main
