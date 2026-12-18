@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.2.26](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.25...v0.2.26) (2026-12-18)
+
+
+### Features
+
+* **ext:** add yaml, uuid, ds, mailparse, brotli, xhprof, ldap and gd AVIF ([69001a8](https://github.com/cresset-tools/php-build-standalone/commit/69001a872e4d8be88494a63985e0702473e3cd86))
+* **php-runtime:** audit the glibc 2.17 symbol floor in finalize ([dc98bad](https://github.com/cresset-tools/php-build-standalone/commit/dc98bad5d06a765ed7d726ef24b16264a17ebbbf))
+* **php-runtime:** PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1 ([1e0c9e3](https://github.com/cresset-tools/php-build-standalone/commit/1e0c9e3ff21dd5431a99ffc315a908e9bf393a3e))
+
+
+### Bug Fixes
+
+* **bougie:** locked installs fetch the pinned manifest, not the live tag ([2e395a5](https://github.com/cresset-tools/php-build-standalone/commit/2e395a5307c85de55218330c208e618fec62fe0c))
+* **php-runtime:** freeze every published tool on a bump ([3ec1ad2](https://github.com/cresset-tools/php-build-standalone/commit/3ec1ad2ef9bd16f14f04578516666ee531409ac6))
+* **php-runtime:** serve rabbitmq 4.2.6 and erlang 27.3.4.11 again ([56a0828](https://github.com/cresset-tools/php-build-standalone/commit/56a08282d4b51e18859f2d7fc6b045ffd0574fc3))
+
+
+### Performance
+
+* **php-runtime:** build Linux with LLVM 22 for PHP 8.5's tail-call VM ([771f298](https://github.com/cresset-tools/php-build-standalone/commit/771f298d0e7faeaa0069f5d1df6b841d7cd39ba3))
+
+
+### CI
+
+* **php-runtime:** fail a PR that would drop a tag the live index serves ([a903753](https://github.com/cresset-tools/php-build-standalone/commit/a903753e5c90d5fac97123872b6b5112e6025273))
+
 ## [0.2.25](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.24...v0.2.25) (2026-12-01)
 
 
