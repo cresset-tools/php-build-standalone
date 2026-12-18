@@ -219,7 +219,7 @@ jobs:
           /usr/local/bin/determinate-nixd login github-action
 
       - name: Set up FlakeHub Cache
-        uses: DeterminateSystems/flakehub-cache-action@v3.24.3
+        uses: DeterminateSystems/flakehub-cache-action@v3.24.5
         with:
           listen: ${{ runner.name == 'mac-mini-2' && '127.0.0.1:37518' || '127.0.0.1:37517' }}
           startup-notification-port: ${{ runner.name == 'mac-mini-2' && '41242' || '41241' }}
@@ -338,7 +338,7 @@ jobs:
           /usr/local/bin/determinate-nixd login github-action
 
       - name: Set up FlakeHub Cache
-        uses: DeterminateSystems/flakehub-cache-action@v3.24.3
+        uses: DeterminateSystems/flakehub-cache-action@v3.24.5
         with:
           listen: ${{ runner.name == 'mac-mini-2' && '127.0.0.1:37518' || '127.0.0.1:37517' }}
           startup-notification-port: ${{ runner.name == 'mac-mini-2' && '41242' || '41241' }}
@@ -412,7 +412,7 @@ jobs:
           /usr/local/bin/determinate-nixd login github-action
 
       - name: Set up FlakeHub Cache
-        uses: DeterminateSystems/flakehub-cache-action@v3.24.3
+        uses: DeterminateSystems/flakehub-cache-action@v3.24.5
         with:
           listen: ${{ runner.name == 'mac-mini-2' && '127.0.0.1:37518' || '127.0.0.1:37517' }}
           startup-notification-port: ${{ runner.name == 'mac-mini-2' && '41242' || '41241' }}
@@ -485,7 +485,7 @@ jobs:
           /usr/local/bin/determinate-nixd login github-action
 
       - name: Set up FlakeHub Cache
-        uses: DeterminateSystems/flakehub-cache-action@v3.24.3
+        uses: DeterminateSystems/flakehub-cache-action@v3.24.5
         with:
           listen: ${{ runner.name == 'mac-mini-2' && '127.0.0.1:37518' || '127.0.0.1:37517' }}
           startup-notification-port: ${{ runner.name == 'mac-mini-2' && '41242' || '41241' }}
@@ -559,7 +559,7 @@ jobs:
           /usr/local/bin/determinate-nixd login github-action
 
       - name: Set up FlakeHub Cache
-        uses: DeterminateSystems/flakehub-cache-action@v3.24.3
+        uses: DeterminateSystems/flakehub-cache-action@v3.24.5
         with:
           listen: ${{ runner.name == 'mac-mini-2' && '127.0.0.1:37518' || '127.0.0.1:37517' }}
           startup-notification-port: ${{ runner.name == 'mac-mini-2' && '41242' || '41241' }}
@@ -672,7 +672,7 @@ jobs:
           /usr/local/bin/determinate-nixd login github-action
 
       - name: Set up FlakeHub Cache
-        uses: DeterminateSystems/flakehub-cache-action@v3.24.3
+        uses: DeterminateSystems/flakehub-cache-action@v3.24.5
         with:
           listen: ${{ runner.name == 'mac-mini-2' && '127.0.0.1:37518' || '127.0.0.1:37517' }}
           startup-notification-port: ${{ runner.name == 'mac-mini-2' && '41242' || '41241' }}
@@ -779,7 +779,7 @@ jobs:
           /usr/local/bin/determinate-nixd login github-action
 
       - name: Set up FlakeHub Cache
-        uses: DeterminateSystems/flakehub-cache-action@v3.24.3
+        uses: DeterminateSystems/flakehub-cache-action@v3.24.5
         with:
           listen: ${{ runner.name == 'mac-mini-2' && '127.0.0.1:37518' || '127.0.0.1:37517' }}
           startup-notification-port: ${{ runner.name == 'mac-mini-2' && '41242' || '41241' }}
