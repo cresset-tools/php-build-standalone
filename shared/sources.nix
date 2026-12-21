@@ -689,8 +689,15 @@
   # APCu PECL extension. Userspace shared-memory cache; the standard backend
   # for Symfony's `cache.app`, Laravel's array-cache-with-process-persistence,
   # Composer's class-loader cache, and many other libraries. No external
-  # C-library — POSIX shm/mmap only. 5.1.x covers PHP 7.0 through 8.5.
+  # C-library — POSIX shm/mmap only. 5.1.x covers PHP 7.0 through 8.5;
+  # 5.2.0 (2026-12) is the first release that builds on 8.6, and
+  # extensionMatrix gives it to 8.6 only.
   apcuVersions = {
+    "5.2" = {
+      version = "5.2.0";
+      url = "https://pecl.php.net/get/apcu-5.2.0.tgz";
+      sha256 = "3ee4330c8405c30f2befa8af0824d634cd8a08abf0393f999a56d2e44069281b";
+    };
     "5.1" = {
       version = "5.1.28";
       url = "https://pecl.php.net/get/apcu-5.1.28.tgz";
@@ -899,20 +906,27 @@
 
   # lzf PECL extension. Vendors liblzf. The PECL package name is
   # upper-case, and so are the tarball name and the directory it unpacks
-  # to (LZF-<version>/); the lower-case URL 404s.
+  # to (LZF-<version>/); the lower-case URL 404s. 1.7.1 (2026-12) is the
+  # first release that builds on 8.6 (php_stream_filter_ops gained seek).
   lzfVersions = {
     "1" = {
-      version = "1.7.0";
-      url = "https://pecl.php.net/get/LZF-1.7.0.tgz";
-      sha256 = "f9a51510ab52da51c2b39ba9329036247a3784b3a32788cbf199326b90f8bc78";
+      version = "1.7.1";
+      url = "https://pecl.php.net/get/LZF-1.7.1.tgz";
+      sha256 = "ec84ffdf47c19f334452e7c420a8e316ca9d93a31c489d1f4ba6953c331a4f4e";
     };
   };
 
   # amqp PECL extension. librabbitmq bindings — the RabbitMQ client
   # Magento's queue framework and Symfony Messenger's amqp transport use.
   # Needs bundled librabbitmq, which it locates via pkg-config. 2.x
-  # declares <min>7.4.0; it does not build on 8.6 (extensionUnavailable).
+  # declares <min>7.4.0. 2.2.0 does not build on 8.6 (XtOffsetOf); 2.3.0
+  # (2026-12) does, and extensionMatrix gives it to 8.6 only.
   amqpVersions = {
+    "2.3" = {
+      version = "2.3.0";
+      url = "https://pecl.php.net/get/amqp-2.3.0.tgz";
+      sha256 = "05120c822763743d5f2d527d9a57e6d570f00004f21872afc052d098ed0b621a";
+    };
     "2.2" = {
       version = "2.2.0";
       url = "https://pecl.php.net/get/amqp-2.2.0.tgz";
@@ -1019,6 +1033,8 @@
   };
 
   extensionMatrix = {
+    apcu          = { default = "5.1"; "8.6" = "5.2"; };
+    amqp          = { default = "2.2"; "8.6" = "2.3"; };
     xdebug        = { default = "3.5";   "8.6" = "3.6"; };
     opentelemetry = { default = "1.2";   "8.6" = "1.5"; };
     ev            = { default = "1.2";   "8.6" = "1.3"; };
@@ -1038,18 +1054,16 @@
   # EMPTY_SWITCH_DEFAULT_CASE aliases (UPGRADING.INTERNALS), and none of
   # these had a compatible release when 8.6 was added (2026-11). Most have
   # the fix merged upstream and unreleased; pcov and vips have none.
-  # amqp was listed when it was added (2026-11): 2.2.0 still calls
-  # XtOffsetOf and upstream's `latest` branch has no fix yet. Remove
+  # amqp, apcu and lzf came off the list in 2026-12 (amqp 2.3.0, apcu
+  # 5.2.0, lzf 1.7.1). protobuf 5.37.1 still calls zval_dtor; redis
+  # 6.4.0 builds but is only an RC so far. Remove
   # a name once a release builds — via extensionMatrix if the new release
   # should not also move the older minors.
   extensionUnavailable = {
     "8.1" = [ "protobuf" "ds" ];
     "8.6" = [
-      "amqp" "apcu" "excimer" "igbinary" "imagick" "memcached" "msgpack"
+      "excimer" "igbinary" "imagick" "memcached" "msgpack"
       "pcov" "protobuf" "redis" "spx" "vips"
-      # lzf: 8.6 changed php_stream_filter_alloc(); 1.7.0 (2022) is the
-      # latest release and no fix is published.
-      "lzf"
       # Added 2026-12: ds 1.8.0 (and 2.0.0) still call XtOffsetOf; yaml
       # 2.3.0 calls zval_dtor (parse.c, yaml.c).
       "ds" "yaml"
