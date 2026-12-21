@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.27](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.26...v0.2.27) (2026-12-21)
+
+
+### Features
+
+* **php-runtime:** amqp, apcu and lzf on PHP 8.6 ([23a6f92](https://github.com/cresset-tools/php-build-standalone/commit/23a6f921fc278e7a25dcfa913d7a0cc8a992bcef))
+
 ## [0.2.26](https://github.com/cresset-tools/php-build-standalone/compare/v0.2.25...v0.2.26) (2026-12-18)
 
 
